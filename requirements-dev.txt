@@ -1,0 +1,2 @@
+# The library and scripts use only the Python standard library (3.10+). Tests need pytest.
+pytest>=8

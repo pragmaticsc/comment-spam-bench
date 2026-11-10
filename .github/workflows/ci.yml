@@ -1,0 +1,26 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: Validate dataset
+        run: python scripts/validate.py data/v0/seed.jsonl
+      - name: Seed build is reproducible
+        run: |
+          python scripts/build_seed.py
+          git diff --exit-code data/v0/seed.jsonl
+      - name: Tests
+        run: python -m pytest -q
+      - name: Offline baselines run (no API keys, no paid calls)
+        run: python -m csb.run --provider rules --provider mock --out /tmp/csb-results

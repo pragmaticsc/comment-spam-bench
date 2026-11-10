@@ -1,0 +1,3672 @@
+{
+  "run_id": "mock",
+  "provider": "mock",
+  "kind": "baseline",
+  "model": "mock-coinflip-v1",
+  "split": "all",
+  "dataset": "data/v0/seed.jsonl",
+  "prompt_version": null,
+  "harness_version": "0.0.1",
+  "created": "2026-11-10T21:57:28+00:00",
+  "trained_on": null,
+  "limit": null,
+  "metrics": {
+    "n": 357,
+    "n_spam": 137,
+    "n_ham": 220,
+    "tp": 63,
+    "fp": 113,
+    "fn": 74,
+    "tn": 107,
+    "precision": 0.35795454545454547,
+    "recall": 0.45985401459854014,
+    "f1": 0.40255591054313106,
+    "fpr_ham": 0.5136363636363637,
+    "accuracy": 0.47619047619047616,
+    "per_category_recall": {
+      "link_seo": {
+        "n": 21,
+        "recall": 0.47619047619047616
+      },
+      "engagement_bait": {
+        "n": 18,
+        "recall": 0.4444444444444444
+      },
+      "crypto_financial_scam": {
+        "n": 18,
+        "recall": 0.4444444444444444
+      },
+      "phishing_impersonation": {
+        "n": 17,
+        "recall": 0.4117647058823529
+      },
+      "llm_promo": {
+        "n": 18,
+        "recall": 0.5555555555555556
+      },
+      "offtopic_commercial": {
+        "n": 17,
+        "recall": 0.47058823529411764
+      },
+      "repetitive_flood": {
+        "n": 16,
+        "recall": 0.4375
+      },
+      "other": {
+        "n": 12,
+        "recall": 0.4166666666666667
+      }
+    },
+    "category_accuracy_on_tp": 0.15873015873015872,
+    "fpr_ham_by_provenance": {
+      "civil_comments_cc0": {
+        "n": 196,
+        "fpr": 0.5204081632653061
+      },
+      "synthetic": {
+        "n": 24,
+        "fpr": 0.4583333333333333
+      }
+    },
+    "fpr_ham_hard_negatives": {
+      "n": 24,
+      "fpr": 0.4583333333333333
+    }
+  },
+  "usage": {
+    "errors": 0,
+    "error_rate": 0.0,
+    "mean_input_tokens": 348.99159663865544,
+    "mean_output_tokens": 40.0,
+    "latency_ms_p50": 0.0,
+    "latency_ms_p95": 0.0,
+    "usd_per_1k_comments": 0.05489915966386555
+  },
+  "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "source": "fake: mock uses Haiku-like prices so the cost path is exercised; not a real cost"
+  },
+  "reasons": {
+    "format": {
+      "checked": 63,
+      "pass_rate": 1.0
+    },
+    "judge": {
+      "status": "not_run",
+      "rubric": "csb.metrics.REASON_RUBRIC"
+    }
+  },
+  "predictions": [
+    {
+      "id": "cc-train-1114857",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 341,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1114860",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1114874",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 317,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1114926",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 403,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1114949",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 392,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1118356",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 328,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1118361",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 337,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1118371",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 410,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1118384",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 361,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1143713",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 371,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1143722",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 350,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1143723",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 453,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1143751",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 391,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1143756",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 329,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1143761",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 336,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1143764",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 333,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1143774",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 336,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1173712",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1173749",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 419,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1173752",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 417,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1173758",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 344,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1173761",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 334,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1187637",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 396,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1187655",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 397,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1187679",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1187682",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 386,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1187706",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 362,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1187708",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 365,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1187713",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1187722",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 390,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244461",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 456,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244462",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 328,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244464",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 435,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244477",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 375,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244486",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244497",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 390,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244505",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 334,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244526",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 388,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244528",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 405,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1244545",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 380,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1351905",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 337,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1351947",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 397,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1386711",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1386747",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 329,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1386751",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 362,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1386757",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1386762",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 351,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1386782",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 394,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1386784",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 340,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1468001",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 350,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1468017",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 405,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1468036",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 328,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1468073",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 432,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1505343",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 440,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1505391",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 395,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1505414",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 417,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1505420",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 367,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1505422",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 387,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1505430",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 393,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1505434",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 461,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1518754",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 315,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1518757",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 368,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1518763",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1518801",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 384,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1518807",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 381,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1518818",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 403,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1518825",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 363,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1518832",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 390,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525433",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 369,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525449",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 385,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525452",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 411,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525454",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 326,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525462",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 341,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525478",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 355,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525479",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 322,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525494",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 361,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525500",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 392,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525518",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 368,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1525528",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 381,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1530779",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 367,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1530788",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 404,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1530795",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 346,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1530829",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 365,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1530836",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 429,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1530862",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 326,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1689838",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 329,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1689864",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 371,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1689871",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 350,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1689881",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 397,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1689890",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 398,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1689896",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 370,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1689909",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1704000",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1704005",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 334,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1704026",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 342,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1704033",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 394,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1759465",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 326,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1759498",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 317,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-1759514",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 385,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294624",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 324,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294629",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 345,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294632",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 415,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294650",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 344,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294669",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294677",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 324,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294680",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 349,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294689",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 387,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294690",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 373,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294701",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 436,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294707",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 412,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-294713",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 344,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-365135",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 370,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-365137",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 368,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-365154",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-365177",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-365180",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 372,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-377545",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 328,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-377577",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 342,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-377578",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-377591",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 438,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-377601",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 372,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-377616",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 381,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479571",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479572",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 347,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479575",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479595",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 456,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479613",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 376,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479625",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 429,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479635",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479641",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 430,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479645",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 374,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479646",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-479662",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-627427",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 364,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-627428",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 408,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-627443",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 336,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-627456",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-627457",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 400,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-627497",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-669307",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 315,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-669375",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 405,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-669379",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 386,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-669390",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 320,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-686188",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 397,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-686200",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 462,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-686216",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 361,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-686256",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 367,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-687632",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 423,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-687681",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 322,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-687692",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 366,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-687693",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 362,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-687707",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 366,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-687727",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 326,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738043",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738050",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 324,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738056",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738057",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 354,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738063",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738065",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 336,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738067",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 341,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738090",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738096",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 379,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738110",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 330,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-738118",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-782534",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 451,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-782538",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 356,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-782546",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 327,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-782554",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 333,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-782555",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 399,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-782556",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-782610",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 322,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-782620",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 382,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-840369",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 377,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-840389",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 339,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-840402",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 354,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-840408",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 381,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-840428",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 422,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-840447",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 344,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-844243",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-844293",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 317,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-844330",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 390,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939112",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 371,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939124",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 348,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939128",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 389,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939130",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 398,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939143",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 446,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939147",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 464,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939154",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 341,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939181",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 367,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-939182",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 387,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-988267",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 320,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-988281",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 369,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-988295",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 388,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-988303",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 435,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-988309",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 352,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-988325",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 384,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-988330",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 364,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "cc-train-988338",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 340,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-001",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 341,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-002",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 353,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-003",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 331,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-004",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-005",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 333,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-006",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 328,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-007",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 328,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-008",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 327,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-009",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-010",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 333,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-011",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 335,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-012",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 344,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-013",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 353,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-014",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-015",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 349,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-016",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 335,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-017",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-crypto-financial-scam-018",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-001",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-002",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-003",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 314,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-004",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-005",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 329,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-006",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-007",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 314,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-008",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-009",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 328,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-010",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 313,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-011",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 331,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-012",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 308,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-013",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 309,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-014",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-015",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-016",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 326,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-017",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-engagement-bait-018",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-001",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 345,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-002",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 336,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-003",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 342,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-004",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 344,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-005",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 350,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-006",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 339,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-007",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-008",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 306,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-009",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 300,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-010",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 320,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-011",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-012",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 320,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-013",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 327,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-014",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-015",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-016",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-017",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 336,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-018",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 354,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-019",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 310,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-020",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 312,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-021",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-022",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 330,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-023",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 331,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-ham-024",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 344,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-001",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-002",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-003",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 320,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-004",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-005",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 329,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-006",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 333,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-007",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-008",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 317,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-009",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 317,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-010",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 331,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-011",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 336,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-012",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-013",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 314,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-014",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 330,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-015",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-016",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 337,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-017",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 335,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-018",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-link-seo-019",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 335,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-001",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 380,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-002",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 346,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-003",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 358,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-004",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 361,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-005",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 358,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-006",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 360,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-007",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 363,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-008",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 361,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-009",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 352,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-010",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 354,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-011",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 354,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-012",
+      "label": "spam",
+      "category": "crypto_financial_scam",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 351,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-013",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 350,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-014",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 360,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-015",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 349,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-016",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 351,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-017",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 349,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-llm-promo-018",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 345,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-001",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-002",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 320,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-003",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 315,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-004",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 311,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-005",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-006",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 331,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-007",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 315,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-008",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 315,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-009",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 317,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-010",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-011",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-012",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 315,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-013",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 334,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-014",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-015",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-016",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 331,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-offtopic-commercial-017",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 319,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-001",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 316,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-002",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-003",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 314,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-004",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-005",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 336,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-006",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 321,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-007",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 314,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-008",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 320,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-009",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 324,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-010",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 303,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-011",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-other-012",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 333,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-001",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 343,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-002",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 332,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-003",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-004",
+      "label": "spam",
+      "category": "link_seo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-005",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 335,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-006",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 337,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-007",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-008",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 326,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-009",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 323,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-010",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 325,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-011",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 329,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-012",
+      "label": "spam",
+      "category": "engagement_bait",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 341,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-013",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 338,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-014",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 337,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-015",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 331,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-016",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 340,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-phishing-impersonation-017",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 334,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-001",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 314,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-002",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 309,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-003",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 309,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-004",
+      "label": "spam",
+      "category": "phishing_impersonation",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 322,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-005",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 306,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-006",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 305,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-007",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 310,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-008",
+      "label": "spam",
+      "category": "other",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 304,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-009",
+      "label": "spam",
+      "category": "repetitive_flood",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 304,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-010",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 305,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-011",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 334,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-012",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 322,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-013",
+      "label": "spam",
+      "category": "llm_promo",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 313,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-014",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-015",
+      "label": "spam",
+      "category": "offtopic_commercial",
+      "reason": "Mock prediction (coin flip on a text hash).",
+      "input_tokens": 318,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": "syn-repetitive-flood-016",
+      "label": "ham",
+      "category": null,
+      "reason": null,
+      "input_tokens": 306,
+      "output_tokens": 40,
+      "latency_ms": 0.0,
+      "error": null
+    }
+  ]
+}

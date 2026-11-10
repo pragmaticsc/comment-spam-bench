@@ -1,0 +1,13 @@
+{
+  "_note": "Run ids for `python -m csb.run --provider <id>`. Model ids marked verify:true were not confirmed against the provider's model list; check before the first paid run. Prices live in config/prices.json under the same run id.",
+  "models": {
+    "haiku-5.5": {"provider": "anthropic", "model": "claude-haiku-5-5", "env": ["ANTHROPIC_API_KEY"], "verify": false, "role": "reference"},
+    "workers-gemma-4-26b": {"provider": "workers-ai", "model": "@cf/google/gemma-4-26b-a4b-it", "env": ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], "verify": false},
+    "workers-llama-3.1-8b": {"provider": "workers-ai", "model": "@cf/meta/llama-3.1-8b-instruct-fp8-fast", "env": ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], "verify": false},
+    "workers-llama-3.2-3b": {"provider": "workers-ai", "model": "@cf/meta/llama-3.2-3b-instruct", "env": ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], "verify": false},
+    "fireworks-nemotron-3.5-lightning": {"provider": "fireworks", "model": "accounts/fireworks/models/nemotron-3p5-lightning", "env": ["FIREWORKS_API_KEY"], "verify": true},
+    "groq-gpt-oss-20b": {"provider": "groq", "model": "openai/gpt-oss-20b", "env": ["GROQ_API_KEY"], "verify": false},
+    "mistral-ministral-3-3b": {"provider": "mistral", "model": "ministral-3b-latest", "env": ["MISTRAL_API_KEY"], "verify": true},
+    "embed-bge-m3-logreg": {"provider": "embed-logreg", "model": "@cf/baai/bge-m3", "env": ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"], "verify": false}
+  }
+}

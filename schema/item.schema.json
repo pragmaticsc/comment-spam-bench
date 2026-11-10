@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pragmaticsc/comment-spam-bench/schema/item.schema.json",
+  "title": "comment-spam-bench item (v0)",
+  "description": "One line of a dataset JSONL file. csb/schema.py is the source of truth and also enforces cross-item rules (unique ids and texts, a group_id never spans splits) and provenance rules (synthetic URLs use reserved TLDs; real comments carry no emails or phone numbers).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "text", "label", "category", "reason", "relevance", "source", "provenance", "split"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"},
+    "text": {"type": "string", "minLength": 1, "maxLength": 5000, "description": "The comment exactly as a reader would have posted it."},
+    "page_context": {
+      "description": "Optional article context. Null for every v0 item (see DATASHEET.md: adding it to only one source would leak the label).",
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false, "properties": {"title": {"type": "string"}, "url": {"type": "string"}, "excerpt": {"type": "string"}}}
+      ]
+    },
+    "label": {"enum": ["spam", "ham"]},
+    "category": {
+      "description": "Required for spam, null for ham.",
+      "enum": [null, "link_seo", "engagement_bait", "crypto_financial_scam", "phishing_impersonation", "llm_promo", "offtopic_commercial", "repetitive_flood", "other"]
+    },
+    "reason": {"type": ["string", "null"], "maxLength": 200, "description": "One line a moderator could act on. Required for spam; optional for ham. No links."},
+    "relevance": {"type": ["integer", "null"], "minimum": 0, "maximum": 3, "description": "Ham only: 0 off-topic .. 3 substantive and on-topic. Null when no page context exists (all of v0)."},
+    "source": {"type": "string", "minLength": 1, "description": "Citation. Civil Comments items: 'google/civil_comments@<rev> <split> row <n>'."},
+    "provenance": {"enum": ["synthetic", "civil_comments_cc0", "consented"]},
+    "split": {"enum": ["dev", "test"]},
+    "tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9_]{1,40}$"}},
+    "group_id": {"type": ["string", "null"], "description": "Links paraphrases of one message; all members share a split."}
+  }
+}

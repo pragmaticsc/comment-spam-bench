@@ -1,0 +1,20 @@
+{
+  "_note": "USD per million tokens, as published by each provider. Collected 2026-11-10 during Discuss model research; re-check every source before publishing results. Workers AI bills in neurons; these are Cloudflare's published per-token equivalents. Offline baselines cost 0.",
+  "currency": "USD",
+  "unit": "per_million_tokens",
+  "checked": "2026-11-10",
+  "prices": {
+    "haiku-5.5": {"input": 0.10, "output": 0.50, "source": "https://www.anthropic.com/pricing"},
+    "workers-gemma-4-26b": {"input": 0.10, "output": 0.30, "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"},
+    "workers-llama-3.1-8b": {"input": 0.045, "output": 0.384, "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"},
+    "workers-llama-3.2-3b": {"input": 0.051, "output": 0.335, "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"},
+    "fireworks-nemotron-3.5-lightning": {"input": 0.05, "output": 0.20, "source": "https://fireworks.ai/pricing"},
+    "groq-gpt-oss-20b": {"input": 0.075, "output": 0.30, "source": "https://groq.com/pricing"},
+    "mistral-ministral-3-3b": {"input": 0.10, "output": 0.10, "source": "https://docs.mistral.ai/inference/pricing"},
+    "embed-bge-m3-logreg": {"input": 0.012, "output": 0.0, "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"},
+    "rules": {"input": 0.0, "output": 0.0, "source": "offline"},
+    "rules-any": {"input": 0.0, "output": 0.0, "source": "offline"},
+    "bow-logreg": {"input": 0.0, "output": 0.0, "source": "offline"},
+    "mock": {"input": 0.10, "output": 0.50, "source": "fake: mock uses Haiku-like prices so the cost path is exercised; not a real cost"}
+  }
+}
