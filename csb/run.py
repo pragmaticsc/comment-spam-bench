@@ -4,6 +4,8 @@
     python -m csb.run --provider haiku-5.5 --allow-paid --limit 20 # real API call, costs money
     python -m csb.run --suite openrouter --allow-paid --split all --max-spend 2
     python -m csb.run --provider or-gemma-4-26b --prompt v3 --split dev --allow-paid  # prompt iteration
+    python -m csb.run --provider or-haiku-5.5 --prompt v4 --split test --allow-paid --cache --max-spend 1.5
+
 
 LLM results are written to results/<run>__<split>__<prompt>.json; baselines to results/<run>__<split>.json.
 
@@ -119,7 +121,7 @@ class SpendTracker:
                 raise SpendLimitExceeded(projected, self.cap)
 
 
-SETTINGS_KEYS = ("model", "prompt_version", "max_tokens", "reasoning")
+SETTINGS_KEYS = ("model", "prompt_version", "max_tokens", "reasoning", "cache")
 
 
 def existing_predictions(path: str | None, expect: dict | None = None) -> dict[str, dict]:
@@ -155,6 +157,8 @@ def _result_dict(provider, run_id, split, dataset, limit, gold, preds, price, ex
         "prompt_version": getattr(provider, "prompt_version", None) if provider.kind == "llm" else None,
         "max_tokens": getattr(provider, "max_tokens", None) if provider.kind == "llm" else None,
         "reasoning": getattr(provider, "reasoning", None) if provider.kind == "llm" else None,
+        "cache": bool(getattr(provider, "cache", False)) if provider.kind == "llm" else None,
+        "pinned_provider": getattr(provider, "pinned_provider", None),
         "harness_version": __version__,
         "created": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "trained_on": "dev" if provider.needs_training else None,
@@ -196,7 +200,8 @@ def evaluate(provider: Provider, run_id: str, items: list[dict], split: str, pri
     expect = None
     if provider.kind == "llm":
         expect = {"model": provider.model, "prompt_version": getattr(provider, "prompt_version", None),
-                  "max_tokens": getattr(provider, "max_tokens", None), "reasoning": getattr(provider, "reasoning", None)}
+                  "max_tokens": getattr(provider, "max_tokens", None), "reasoning": getattr(provider, "reasoning", None),
+                  "cache": bool(getattr(provider, "cache", False))}
     preds_map: dict[str, dict] = existing_predictions(write_path, expect) if resume else {}
     n_resumed = 0
     for g in gold:
@@ -233,6 +238,12 @@ def evaluate(provider: Provider, run_id: str, items: list[dict], split: str, pri
         return item["id"], pred
 
     try:
+        if getattr(provider, "cache", False) and todo and concurrency > 1:
+            # Warm-up: one request alone so the cache is written before parallel requests read it.
+            first = todo.pop(0)
+            reserved = spend_tracker.reserve(price) if spend_tracker else 0.0
+            iid, pred = run_one(first, reserved)
+            record(iid, pred)
         if concurrency <= 1:
             for item in todo:
                 reserved = spend_tracker.reserve(price) if spend_tracker else 0.0
@@ -293,6 +304,9 @@ def _print_summary(run_id: str, split: str, res: dict, path: str) -> None:
     u = res["usage"]
     if u.get("usd_total") is not None:
         bits.append(f"spent=${u['usd_total']:.4f} (${u['usd_per_1k_comments']:.4f}/1k)")
+    c = u.get("cache") or {}
+    if res.get("cache") and c.get("request_hit_rate") is not None:
+        bits.append(f"cache_hit={c['request_hit_rate']:.0%} token_hit={c['token_hit_rate'] or 0:.0%}")
     if res.get("aborted"):
         bits.append(f"ABORTED: {res['aborted']}")
     bits.append(f"-> {path}")
@@ -316,6 +330,9 @@ def main(argv: list[str] | None = None) -> int:
                     help="max in-flight paid API calls (default 4; offline providers run sequentially)")
     ap.add_argument("--max-spend", type=float, default=2.0,
                     help="abort when estimated cumulative USD cost exceeds this (default 2). 0 disables the cap.")
+    ap.add_argument("--cache", action="store_true",
+                    help="enable prompt caching: session_id for sticky routing, plus cache_control for models whose "
+                         "config has a cache block (Anthropic). Results go to <run>__<split>__<prompt>__cache.json")
     ap.add_argument("--resume", action=argparse.BooleanOptionalAction, default=True,
                     help="skip items already present in the result file (default: on). Use --no-resume to start over.")
     a = ap.parse_args(argv)
@@ -364,11 +381,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{run_id}: missing env {', '.join(missing)}", file=sys.stderr)
                 return 4
         for pv in prompts:
-            prov = make_provider(run_id, prompt_version=pv)
+            prov = make_provider(run_id, prompt_version=pv, cache=a.cache)
             if prov.kind != "llm" and pv != prompts[0]:
                 continue  # baselines ignore the prompt; run them once
             split = "test" if prov.needs_training and a.split == "all" else a.split
             suffix = f"__{pv}" if prov.kind == "llm" else ""
+            if prov.kind == "llm" and a.cache:
+                suffix += "__cache"
             path = os.path.join(a.out, f"{run_id}__{split}{suffix}.json")
             concurrency = 1 if not paid else a.concurrency
             try:

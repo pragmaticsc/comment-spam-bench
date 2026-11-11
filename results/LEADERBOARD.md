@@ -72,9 +72,13 @@ Final prompt candidates (v1 baseline, v3, v4) were chosen on dev and run on test
 | or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v1 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 0.964 | 0.981 | 0.0% | 0.981 | 392 | $0.0358 |
 | or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v3 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 1.000 | 1.000 | 0.0% | 1.000 | 1358 | $0.1055 |
 | or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v4 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 1.000 | 1.000 | 0.0% | 1.000 | 1349 | $0.1048 |
+| or-gemma-4-26b-cloudflare | `google/gemma-4-26b-a4b-it` | v3 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 1.000 | 1.000 | 0.0% | 1.000 | 1358 | $0.1024 |
+| or-gemma-4-26b-cloudflare | `google/gemma-4-26b-a4b-it` | v4 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 1.000 | 1.000 | 0.0% | 1.000 | 1349 | $0.0943 |
 | or-gpt-oss-20b | `openai/gpt-oss-20b` | v1 | 1024 / effort minimal | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.978 | 0.800 | 0.880 | 0.0% | 0.880 | 419 | $0.0183 |
 | or-gpt-oss-20b | `openai/gpt-oss-20b` | v3 | 1024 / effort minimal | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.981 | 0.927 | 0.953 | 0.0% | 0.953 | 1321 | $0.0459 |
 | or-gpt-oss-20b | `openai/gpt-oss-20b` | v4 | 1024 / effort minimal | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.980 | 0.891 | 0.933 | 0.0% | 0.933 | 1313 | $0.0464 |
+| or-gpt-oss-20b-parasail | `openai/gpt-oss-20b` | v3 | 1024 / effort minimal | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.981 | 0.927 | 0.953 | 0.0% | 0.953 | 1334 | $0.0344 |
+| or-gpt-oss-20b-parasail | `openai/gpt-oss-20b` | v4 | 1024 / effort minimal | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 0.909 | 0.952 | 0.0% | 0.952 | 1326 | $0.0349 |
 | or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v1 | 512 / off | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.981 | 0.945 | 0.963 | 0.0% | 0.963 | 557 | $0.0749 |
 | or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v3 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 0.964 | 0.981 | 0.7% | 0.991 | 1902 | $0.2131 |
 | or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v4 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 0.982 | 0.991 | 0.0% | 0.991 | 1906 | $0.2130 |
@@ -88,6 +92,31 @@ Final prompt candidates (v1 baseline, v3, v4) were chosen on dev and run on test
 | mock | `mock-coinflip-v1` | - | - | 143 (55/88) | 51.3% (n=78) | 30.0% (n=10) | 0.386 | 0.491 | 0.432 | 0.0% | 0.432 | 349 | $0.0549 (fake) |
 | rules | `discuss-rules-v1@70` | - | - | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | n/a | 0.000 | n/a | 0.0% | n/a | 0 | $0 (offline) |
 | rules-any | `discuss-rules-v1@11` | - | - | 143 (55/88) | 12.8% (n=78) | 10.0% (n=10) | 0.421 | 0.145 | 0.216 | 0.0% | 0.216 | 0 | $0 (offline) |
+
+## Prompt caching
+
+Cached vs uncached on the same host, model, prompt, and split (test, 143 items). **Measured** columns are OpenRouter `usage.cost`. **List-price uncached** is mean input/output tokens times the pinned host's advertised rates, and is list-price-derived — not a second billed run. Implicit-cache hosts often return `cached_tokens` even without `--cache`, so the no-flag measured cost is not always a true uncached baseline. Anthropic uses an explicit `cache_control` breakpoint on the static system prompt; other hosts on this table cache implicitly when they cache at all. `--cache` sends a stable `session_id` and warms the cache with one request before the rest. F1 should match the same-host no-flag run of the same prompt.
+
+| Run | Host | Prompt | Prompt tok (min–mean) | List-price uncached $ / 1k | Measured no-flag $ / 1k | Measured --cache $ / 1k | Saving vs list price | --cache hit rate | No-flag F1 | --cache F1 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| or-gemma-4-26b-cloudflare | `cloudflare` | v3 | 1316–1358 | $0.1449 | $0.1024 (66.4% req / 62.6% tok) | $0.0988 | 31.8% | 72.0% req / 67.9% tok | 1.000 | 1.000 |
+| or-gemma-4-26b-cloudflare | `cloudflare` | v4 | 1308–1349 | $0.1440 | $0.0943 (77.6% req / 73.7% tok) | $0.0993 | 31.1% | 69.9% req / 66.4% tok | 1.000 | 1.000 |
+| or-gpt-oss-20b-parasail | `parasail/fp4` | v3 | 1295–1334 | $0.0470 | $0.0344 (100.0% req / 96.0% tok) | $0.0338 | 28.2% | 100.0% req / 99.4% tok | 0.953 | 0.953 |
+| or-gpt-oss-20b-parasail | `parasail/fp4` | v4 | 1287–1326 | $0.0473 | $0.0349 (100.0% req / 94.4% tok) | $0.0341 | 27.8% | 100.0% req / 99.3% tok | 0.952 | 0.952 |
+| or-haiku-5.5 | `anthropic` | v4 | 1847–1906 | $0.2129 | $0.2130 | $0.0510 | 76.0% | 100.0% req / 94.4% tok | 0.991 | 0.991 |
+| or-llama-3.1-8b-groq | `groq` | v3 | 1282–1322 | $0.0687 | $0.0462 | $0.0454 | 34.0% | 91.6% req / 70.7% tok | 0.954 | 0.954 |
+| or-llama-3.1-8b-groq | `groq` | v4 | 1272–1312 | $0.0682 | $0.0446 | $0.0445 | 34.8% | 94.4% req / 72.3% tok | 0.944 | 0.944 |
+| or-nemotron-3.5-lightning | `deepinfra/bf16` | v3 | 1321–1362 | $0.0866 | $0.0866 | $0.0866 | 0.0% | 0.0% req / 0.0% tok | 0.925 | 0.914 |
+| or-nemotron-3.5-lightning | `deepinfra/bf16` | v4 | 1312–1353 | $0.0861 | $0.0861 | $0.0861 | 0.0% | 0.0% req / 0.0% tok | 0.923 | 0.923 |
+
+Notes from the 2026-11-11 measurement (test split):
+
+- Every v3/v4 prompt was above the stated cache minimums (Haiku 5.5 needs 512 tokens; the shortest full prompt here was 1,272 tokens). Nothing was padded.
+- **Haiku 5.5 / Anthropic** (explicit `cache_control` on the system prompt): every cached request read 1,799 system-prompt tokens. The `--cache` run had a warm cache from a probe that used the same `session_id`, so this billed total has no cache-write (1.25x) line. A cold start would add one write of those 1,799 tokens, about $0.0002, or roughly $0.001 per 1k comments amortized over 143 items (list-price-derived). F1 was unchanged.
+- **Gemma 4 26B / Cloudflare** (Discuss production host): implicit cache in 1,280-token blocks, but only about 70% of requests hit, with misses after the warm-up as well as at the start. A 2-request probe showed no hits; the 143-item run is the measurement that counts. `--cache` did not reliably beat a no-flag run that also got incidental hits. F1 was unchanged (1.000 on this seed set).
+- **Llama 3.1 8B / Groq**: implicit cache in 1,024-token blocks (one request hit 512), about 92–94% request hits. Groq's caching docs mention Kimi K2; Llama cached in this run. The earlier no-flag run did not record `cached_tokens`, but its measured cost is already close to the `--cache` cost and well below list price, so it was probably already hitting the cache. F1 was unchanged.
+- **gpt-oss-20b / Parasail fp4**: implicit cache covered about 99% of prompt tokens on every `--cache` request, and the no-flag run was already at 100% request hits (the cache was warm from probes). A 2-request Groq probe of the same model returned no cache hits; that was not a full run. F1 was unchanged versus the same Parasail no-flag run. (Parasail v4 F1 differs from the older DeepInfra bf16 pin; that is a host/precision difference, not a caching effect.)
+- **Nemotron 3.5 Lightning / DeepInfra bf16** lists an `input_cache_read` price but returned 0 cached tokens on all 143 `--cache` items. A 2-request Fireworks probe also did not cache. Measured cost matches list price. v4 F1 was unchanged; v3 differed on one comment (`syn-repetitive-flood-004`, spam to ham) with no cache hits — ordinary model variation, not a caching effect.
 
 ## Recall by spam category
 
@@ -130,9 +159,13 @@ Final prompt candidates (v1 baseline, v3, v4) were chosen on dev and run on test
 | or-gemma-4-26b | test | v1 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 83.3% (n=6) |
 | or-gemma-4-26b | test | v3 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
 | or-gemma-4-26b | test | v4 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-gemma-4-26b-cloudflare | test | v3 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-gemma-4-26b-cloudflare | test | v4 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
 | or-gpt-oss-20b | test | v1 | 100.0% (n=7) | 71.4% (n=7) | 100.0% (n=8) | 62.5% (n=8) | 85.7% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 50.0% (n=6) |
 | or-gpt-oss-20b | test | v3 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
 | or-gpt-oss-20b | test | v4 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 62.5% (n=8) | 100.0% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-gpt-oss-20b-parasail | test | v3 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-gpt-oss-20b-parasail | test | v4 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 75.0% (n=8) | 100.0% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
 | or-haiku-5.5 | test | v1 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 50.0% (n=6) |
 | or-haiku-5.5 | test | v3 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 80.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
 | or-haiku-5.5 | test | v4 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |

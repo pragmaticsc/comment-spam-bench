@@ -320,7 +320,9 @@ class LLMProvider(Provider):
         ms = (time.perf_counter() - t0) * 1000
         price = getattr(self, "price", None)
         finish = meta.get("finish_reason")
-        extra = {"finish_reason": finish, "reasoning_tokens": meta.get("reasoning_tokens")}
+        extra = {"finish_reason": finish, "reasoning_tokens": meta.get("reasoning_tokens"),
+                 "cached_tokens": meta.get("cached_tokens"), "cache_write_tokens": meta.get("cache_write_tokens"),
+                 "provider_served": meta.get("provider_served")}
         try:
             p = parse_output(raw)
         except ParseError as ex:
@@ -414,8 +416,14 @@ class OpenRouterProvider(LLMProvider):
                  response_format: str | None = "json_object", extra_body: dict | None = None,
                  price: dict | None = None, transport: Callable | None = None,
                  sleep=time.sleep, urlopen=None, reasoning: dict | None = None,
-                 prompt_version: str = DEFAULT_PROMPT, max_tokens: int | None = None):
+                 prompt_version: str = DEFAULT_PROMPT, max_tokens: int | None = None,
+                 cache: bool = False, cache_control: dict | None = None, session_id: str | None = None):
         super().__init__(model, transport=transport, prompt_version=prompt_version, max_tokens=max_tokens)
+        # Prompt caching (--cache). session_id keeps OpenRouter's sticky routing on one cache; hosts with
+        # implicit caching need nothing else. cache_control (Anthropic) is sent top-level only when caching.
+        self.cache = bool(cache)
+        self.cache_control = dict(cache_control) if (cache and cache_control) else None
+        self.session_id = session_id if cache else None
         self.reasoning = dict(reasoning) if reasoning else None
         self.pinned_provider = pinned_provider
         self.allow_fallbacks = allow_fallbacks
@@ -474,6 +482,19 @@ class OpenRouterProvider(LLMProvider):
             }
         elif self.response_format:
             body["response_format"] = {"type": self.response_format}
+        if self.session_id:
+            body["session_id"] = self.session_id
+        if self.cache_control:
+            # Explicit breakpoint on the static system prompt only. Top-level automatic
+            # cache_control would land on the last block (the unique comment) and miss.
+            body["messages"][0] = {
+                "role": "system",
+                "content": [{
+                    "type": "text",
+                    "text": self.system_prompt,
+                    "cache_control": dict(self.cache_control),
+                }],
+            }
         body.update(self.extra_body)
         return body
 
@@ -498,8 +519,12 @@ class OpenRouterProvider(LLMProvider):
         cost = u.get("cost")
         if cost is not None:
             cost = float(cost)
+        ptd = u.get("prompt_tokens_details") or {}
         meta = {"finish_reason": choice.get("finish_reason"),
-                "reasoning_tokens": (u.get("completion_tokens_details") or {}).get("reasoning_tokens")}
+                "reasoning_tokens": (u.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+                "cached_tokens": int(ptd.get("cached_tokens") or 0),
+                "cache_write_tokens": int(ptd.get("cache_write_tokens") or 0),
+                "provider_served": data.get("provider")}
         return text, inp, out, cost, meta
 
 
@@ -507,7 +532,20 @@ LLM_CLASSES = {c.name: c for c in (AnthropicProvider, WorkersAIProvider, Firewor
 OFFLINE = {"rules": RulesProvider, "rules-any": RulesAnyProvider, "mock": MockProvider, "bow-logreg": BowLogRegProvider}
 
 
-def make_provider(run_id: str, prompt_version: str = DEFAULT_PROMPT) -> Provider:
+
+def _cache_control_for(m: dict, cache: bool) -> dict | None:
+    """Anthropic needs an explicit breakpoint; implicit hosts cache without one."""
+    if not cache:
+        return None
+    cc = (m.get("cache") or {}).get("cache_control")
+    if cc:
+        return dict(cc)
+    if str(m.get("slug") or "").startswith("anthropic/"):
+        return {"type": "ephemeral"}
+    return None
+
+
+def make_provider(run_id: str, prompt_version: str = DEFAULT_PROMPT, cache: bool = False) -> Provider:
     """run_id is a key in config/models.json, config/openrouter_models.json, or an offline baseline name.
     prompt_version selects prompts/<version>.txt for LLM providers (ignored by baselines)."""
     if run_id in OFFLINE:
@@ -530,5 +568,8 @@ def make_provider(run_id: str, prompt_version: str = DEFAULT_PROMPT) -> Provider
             reasoning=m.get("reasoning"),
             max_tokens=m.get("max_tokens"),
             prompt_version=prompt_version,
+            cache=cache,
+            cache_control=_cache_control_for(m, cache),
+            session_id=f"csb-{run_id}-{prompt_version}" if cache else None,
         )
     return LLM_CLASSES[m["provider"]](model=m["model"], prompt_version=prompt_version, max_tokens=m.get("max_tokens"))

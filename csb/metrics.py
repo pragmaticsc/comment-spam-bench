@@ -118,7 +118,17 @@ def usage(preds: list[dict], price: dict | None) -> dict:
         cost = (mean_in * price["input"] + mean_out * price["output"]) / 1e6 * 1000
     else:
         basis, cost, total = None, None, None
+    cached = [int(p.get("cached_tokens") or 0) for p in preds]
+    writes = [int(p.get("cache_write_tokens") or 0) for p in preds]
+    cache = {
+        "cached_tokens_total": sum(cached), "cache_write_tokens_total": sum(writes),
+        "prompt_tokens_total": sum(inp),
+        "requests_with_cache_hit": sum(1 for c in cached if c > 0),
+        "request_hit_rate": _div(sum(1 for c in cached if c > 0), n),
+        "token_hit_rate": _div(sum(cached), sum(inp)),
+    }
     return {
+        "cache": cache,
         "errors": errors, "error_rate": _div(errors, n), "truncated": truncated,
         "mean_reasoning_tokens": _div(sum(reasoning), n) or 0.0,
         "mean_input_tokens": mean_in, "mean_output_tokens": mean_out,

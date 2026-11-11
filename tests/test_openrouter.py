@@ -249,7 +249,7 @@ def test_cli_suite_runs_with_stubbed_provider(tmp_path, monkeypatch, items):
     # forgets to stub urlopen (the autouse fixture already blocks it).
     from csb import run as runmod
 
-    def fake_make(run_id, prompt_version="v1"):
+    def fake_make(run_id, prompt_version="v1", cache=False):
         def transport(body, headers=None):
             return _ok_body(cost=0.00001)
         cfg = load_openrouter_config()["models"][run_id]
@@ -354,3 +354,188 @@ def test_resume_refuses_when_settings_changed(items, tmp_path):
     prov = OpenRouterProvider("x/y", transport=lambda b, h=None: _ok_body())
     rec = evaluate(prov, "or-x", items, "test", None, limit=2, resume=True, write_path=path)
     assert rec["n_resumed"] == 0 and rec["n_completed"] == 2
+
+
+# ---- prompt caching ----
+
+def _ok_body_cache(cost=0.000008, text='{"label":"ham","category":null,"reason":null}',
+                   inp=1900, out=22, cached=0, write=0):
+    body = _ok_body(cost=cost, text=text, inp=inp, out=out)
+    body["usage"]["prompt_tokens_details"] = {"cached_tokens": cached, "cache_write_tokens": write}
+    body["provider"] = "anthropic"
+    return body
+
+
+def test_cache_request_shape_anthropic_system_block(items):
+    seen = {}
+
+    def transport(body, headers=None):
+        seen["body"] = body
+        return _ok_body_cache(cached=1800, write=0, cost=0.000005)
+
+    prov = OpenRouterProvider(
+        "anthropic/claude-haiku-5.5", pinned_provider="anthropic",
+        cache=True, cache_control={"type": "ephemeral"}, session_id="csb-or-haiku-5.5-v4",
+        transport=transport, prompt_version="v4",
+    )
+    rec = prov.predict(items[0])
+    body = seen["body"]
+    assert body["session_id"] == "csb-or-haiku-5.5-v4"
+    assert "cache_control" not in body  # not top-level; would cache the unique comment
+    sys_msg = body["messages"][0]
+    assert sys_msg["role"] == "system"
+    assert isinstance(sys_msg["content"], list)
+    assert sys_msg["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert sys_msg["content"][0]["text"] == prov.system_prompt
+    assert body["messages"][1]["role"] == "user"
+    assert body["messages"][-1] is body["messages"][1]  # comment stays last
+    assert rec["cached_tokens"] == 1800 and rec["cache_write_tokens"] == 0
+    assert rec["cost_usd"] == 0.000005
+
+
+def test_cache_implicit_sends_session_id_only(items):
+    seen = {}
+
+    def transport(body, headers=None):
+        seen["body"] = body
+        return _ok_body_cache(cached=1200, write=0, inp=1350)
+
+    prov = OpenRouterProvider(
+        "google/gemma-4-26b-a4b-it", pinned_provider="cloudflare",
+        cache=True, cache_control=None, session_id="csb-or-gemma-4-26b-cloudflare-v4",
+        transport=transport, reasoning={"enabled": False},
+    )
+    rec = prov.predict(items[0])
+    body = seen["body"]
+    assert body["session_id"] == "csb-or-gemma-4-26b-cloudflare-v4"
+    assert "cache_control" not in body
+    assert isinstance(body["messages"][0]["content"], str)
+    assert rec["cached_tokens"] == 1200
+
+
+def test_make_provider_cache_flag_haiku_and_off():
+    on = make_provider("or-haiku-5.5", prompt_version="v4", cache=True)
+    assert on.cache is True
+    assert on.session_id == "csb-or-haiku-5.5-v4"
+    assert on.cache_control == {"type": "ephemeral"}
+    body = on.build_body({"text": "hi", "page_context": None})
+    assert body["session_id"] == "csb-or-haiku-5.5-v4"
+    assert body["messages"][0]["content"][0]["cache_control"] == {"type": "ephemeral"}
+
+    off = make_provider("or-haiku-5.5", prompt_version="v4", cache=False)
+    body = off.build_body({"text": "hi", "page_context": None})
+    assert off.cache is False and off.session_id is None and off.cache_control is None
+    assert "session_id" not in body and "cache_control" not in body
+    assert isinstance(body["messages"][0]["content"], str)
+
+    implicit = make_provider("or-gemma-4-26b-cloudflare", prompt_version="v3", cache=True)
+    body = implicit.build_body({"text": "hi", "page_context": None})
+    assert implicit.session_id == "csb-or-gemma-4-26b-cloudflare-v3"
+    assert implicit.cache_control is None and "cache_control" not in body
+    assert body["provider"]["order"] == ["cloudflare"]
+
+
+def test_cache_host_pins_added_without_changing_originals():
+    cfg = load_openrouter_config()
+    models = cfg["models"]
+    assert models["or-gemma-4-26b"]["pinned_provider"] == "deepinfra/fp8"
+    assert "input_cache_read" not in models["or-gemma-4-26b"]
+    assert models["or-gpt-oss-20b"]["pinned_provider"] == "deepinfra/bf16"
+    assert "input_cache_read" not in models["or-gpt-oss-20b"]
+    assert models["or-haiku-5.5"]["pinned_provider"] == "anthropic"
+    assert models["or-llama-3.1-8b-groq"]["pinned_provider"] == "groq"
+    assert models["or-nemotron-3.5-lightning"]["pinned_provider"] == "deepinfra/bf16"
+    cf = models["or-gemma-4-26b-cloudflare"]
+    assert cf["pinned_provider"] == "cloudflare" and cf["slug"] == models["or-gemma-4-26b"]["slug"]
+    assert cf["input"] == 0.10 and cf["output"] == 0.30 and cf["input_cache_read"] == 0.05
+    assert cf["response_format"] == "json_object"
+    ps = models["or-gpt-oss-20b-parasail"]
+    assert ps["pinned_provider"] == "parasail/fp4" and ps["slug"] == models["or-gpt-oss-20b"]["slug"]
+    assert ps["input"] == 0.03 and ps["output"] == 0.15 and ps["input_cache_read"] == 0.02
+    assert ps["reasoning"]["effort"] == "minimal" and ps["max_tokens"] >= 1024
+
+
+def test_usage_records_cache_hit_rates():
+    from csb.metrics import usage
+    preds = [
+        {"input_tokens": 1900, "output_tokens": 20, "cached_tokens": 0, "cache_write_tokens": 1800, "cost_usd": 0.0002},
+        {"input_tokens": 1910, "output_tokens": 20, "cached_tokens": 1800, "cache_write_tokens": 0, "cost_usd": 0.00005},
+        {"input_tokens": 1920, "output_tokens": 20, "cached_tokens": 1800, "cache_write_tokens": 0, "cost_usd": 0.00005},
+    ]
+    u = usage(preds, {"input": 0.10, "output": 0.50})
+    assert u["cache"]["cache_write_tokens_total"] == 1800
+    assert u["cache"]["cached_tokens_total"] == 3600
+    assert u["cache"]["requests_with_cache_hit"] == 2
+    assert abs(u["cache"]["request_hit_rate"] - 2 / 3) < 1e-12
+    assert abs(u["cache"]["token_hit_rate"] - 3600 / (1900 + 1910 + 1920)) < 1e-12
+    assert abs(u["usd_per_1k_comments"] - (0.0003 / 3) * 1000) < 1e-12
+
+
+def test_cache_warmup_completes_before_parallel_requests(items):
+    import threading
+    import time
+    started = []
+    first_done = threading.Event()
+
+    def transport(body, headers=None):
+        started.append(time.perf_counter())
+        if not first_done.is_set():
+            time.sleep(0.05)
+            # No other request should have started during the warm-up call.
+            assert len(started) == 1
+            first_done.set()
+        else:
+            first_done.wait(1)
+        return _ok_body_cache(cached=1800 if first_done.is_set() and len(started) > 1 else 0,
+                              write=1800 if len(started) == 1 else 0)
+
+    prov = OpenRouterProvider(
+        "anthropic/claude-haiku-5.5", cache=True, cache_control={"type": "ephemeral"},
+        session_id="warm", transport=transport,
+    )
+    rec = evaluate(prov, "or-haiku-5.5", items, "test", None, limit=6, concurrency=4)
+    assert rec["aborted"] is None and rec["n_completed"] == 6
+    assert rec["cache"] is True
+    assert rec["usage"]["cache"]["cache_write_tokens_total"] == 1800
+    assert rec["usage"]["cache"]["requests_with_cache_hit"] == 5
+
+
+def test_cli_cache_writes_suffix_and_leaves_uncached_alone(tmp_path, monkeypatch, items):
+    from csb import run as runmod
+
+    def fake_make(run_id, prompt_version="v1", cache=False):
+        def transport(body, headers=None):
+            return _ok_body_cache(cached=100 if cache else 0, write=50 if cache else 0, cost=0.00001)
+        cfg = load_openrouter_config()["models"][run_id]
+        return OpenRouterProvider(
+            cfg["slug"], pinned_provider=cfg.get("pinned_provider"),
+            response_format=cfg.get("response_format", "json_object"),
+            transport=transport, price={"input": cfg["input"], "output": cfg["output"]},
+            prompt_version=prompt_version, cache=cache,
+            cache_control=(cfg.get("cache") or {}).get("cache_control") if cache else None,
+            session_id=f"csb-{run_id}-{prompt_version}" if cache else None,
+        )
+
+    monkeypatch.setattr(runmod, "make_provider", fake_make)
+    uncached = tmp_path / "or-haiku-5.5__test__v4.json"
+    uncached.write_text(json.dumps({
+        "model": "anthropic/claude-haiku-5.5", "prompt_version": "v4", "max_tokens": 512,
+        "reasoning": {"enabled": False}, "cache": False,
+        "predictions": [{"id": "keep-me", "label": "ham", "error": None, "cost_usd": 1}],
+    }))
+    code = main([
+        "--provider", "or-haiku-5.5", "--prompt", "v4", "--allow-paid",
+        "--split", "test", "--limit", "3", "--cache", "--concurrency", "2",
+        "--max-spend", "1", "--out", str(tmp_path),
+    ])
+    assert code == 0
+    cached = tmp_path / "or-haiku-5.5__test__v4__cache.json"
+    assert cached.exists()
+    rec = json.loads(cached.read_text())
+    assert rec["cache"] is True and rec["metrics"]["n"] == 3
+    assert rec["usage"]["cache"]["requests_with_cache_hit"] >= 1
+    # original uncached file was not overwritten
+    assert json.loads(uncached.read_text())["predictions"][0]["id"] == "keep-me"
+    lb = (tmp_path / "LEADERBOARD.md").read_text()
+    assert "## Prompt caching" in lb
+    assert "or-haiku-5.5" in lb

@@ -146,9 +146,21 @@ items in `results/<run>__<split>.json` are skipped, so a stopped run can be cont
 to start over. Optional attribution headers (`HTTP-Referer`, `X-Title`, `X-OpenRouter-Title`) are sent so
 the project can appear on OpenRouter's app list.
 
+`--cache` turns on prompt caching. Every cached request sends a stable `session_id` so OpenRouter keeps
+sticky routing on one host. Anthropic models also get an explicit `cache_control` breakpoint on the static
+system-prompt block (the comment stays last and is not marked). Implicit-cache hosts (Cloudflare, Groq,
+DeepInfra when they list an `input_cache_read` price) need only the session id. The first item is sent
+alone to warm the cache before any parallel requests. Cached results are written to
+`results/<run>__<split>__<prompt>__cache.json` and do not overwrite an uncached run. Each prediction records
+`cached_tokens` and `cache_write_tokens`; the run summary includes request and token hit rates. Compare
+cached vs uncached on the same host pin — original pins that do not cache were left in place, and
+cache-capable hosts were added as new run ids (`or-gemma-4-26b-cloudflare`, `or-gpt-oss-20b-parasail`).
+
 Run ids: `or-haiku-5.5`, `or-gemma-4-26b`, `or-llama-3.1-8b`, `or-llama-3.2-3b`, `or-gpt-oss-20b`,
 `or-ministral-3-3b`, `or-nemotron-3.5-lightning`, `or-gemini-2.5-flash-lite`, plus `or-mistral-nemo` as an
-extra cheap ~12B comparison. All of the originally requested models were on OpenRouter on 2026-11-11. `or-llama-3.1-8b-groq` is the same Llama model pinned to Groq.
+extra cheap ~12B comparison. All of the originally requested models were on OpenRouter on 2026-11-11.
+`or-llama-3.1-8b-groq` is the same Llama model pinned to Groq. `or-gemma-4-26b-cloudflare` and
+`or-gpt-oss-20b-parasail` are cache-capable host pins; the original DeepInfra pins are unchanged.
 
 Prompt iteration (dev only), then the chosen finalists on test:
 
@@ -224,6 +236,32 @@ pool returned 429 for over 10 minutes. Its numbers are not directly comparable t
 `or-llama-3.1-8b` row.
 
 Spend for the token-limit fix, prompt iteration and test runs was about $0.54 on OpenRouter.
+
+### Prompt caching
+
+`--cache` was measured on the test split (143 items) on 2026-11-11. Full table and notes:
+`results/LEADERBOARD.md` (Prompt caching). Costs below are OpenRouter `usage.cost` except
+list-price uncached, which is mean tokens times the pinned host's advertised rates.
+
+| Model (host) | Prompt | Prompt tok | List-price uncached $ / 1k | Measured --cache $ / 1k | Hit rate | F1 |
+|---|---|---|---|---|---|---|
+| Haiku 5.5 (Anthropic) | v4 | 1,847–1,906 | $0.213 | $0.051 | 100% req / 94% tok | 0.991 (unchanged) |
+| Gemma 4 26B (Cloudflare) | v3 | 1,316–1,358 | $0.145 | $0.099 | 72% req / 68% tok | 1.000 (unchanged) |
+| Gemma 4 26B (Cloudflare) | v4 | 1,308–1,349 | $0.144 | $0.099 | 70% req / 66% tok | 1.000 (unchanged) |
+| Llama 3.1 8B (Groq) | v3 | 1,282–1,322 | $0.069 | $0.045 | 92% req / 71% tok | 0.954 (unchanged) |
+| Llama 3.1 8B (Groq) | v4 | 1,272–1,312 | $0.068 | $0.045 | 94% req / 72% tok | 0.944 (unchanged) |
+| gpt-oss-20b (Parasail fp4) | v3 | 1,295–1,334 | $0.047 | $0.034 | 100% req / 99% tok | 0.953 (unchanged) |
+| gpt-oss-20b (Parasail fp4) | v4 | 1,287–1,326 | $0.047 | $0.034 | 100% req / 99% tok | 0.952 (unchanged) |
+| Nemotron 3.5 Lightning (DeepInfra) | v3 | 1,321–1,362 | $0.087 | $0.087 | 0% | 0.914 (one label flipped; no cache hits) |
+| Nemotron 3.5 Lightning (DeepInfra) | v4 | 1,312–1,353 | $0.086 | $0.086 | 0% | 0.923 (unchanged) |
+
+Haiku is the only model with a clean uncached measured baseline (it matches list price). The
+open models often cached even without `--cache`, so savings are reported against list price.
+Nemotron's DeepInfra pin lists a cache-read price but returned no cached tokens. All v3/v4
+prompts were above the 512-token Haiku minimum (shortest prompt: 1,272 tokens); nothing was padded.
+
+Spend for the caching measurement was $0.124 (probes $0.003, test-split runs $0.121), under a
+$1.50 cap.
 
 ### Earlier baseline notes
 
