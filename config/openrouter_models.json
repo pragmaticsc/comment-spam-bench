@@ -1,5 +1,5 @@
 {
-  "_note": "OpenRouter suite for `python -m csb.run --suite openrouter --allow-paid`. Prices are USD per million tokens at the pinned provider (or the catalog list price when no pin). Checked against GET https://openrouter.ai/api/v1/models (no key) and GET https://openrouter.ai/api/v1/models/{id}/endpoints on 2026-11-11. Pin a provider and disable fallbacks so results are repeatable; OpenRouter otherwise may route the same slug to different hosts and precisions. usage.cost from the Chat Completions response is recorded when present and treated as USD; otherwise cost is computed from these prices. :free and :batch variants are omitted.",
+  "_note": "OpenRouter suite for `python -m csb.run --suite openrouter --allow-paid`. Prices are USD per million tokens at the pinned provider (or the catalog list price when no pin). Checked against GET https://openrouter.ai/api/v1/models (no key) and GET https://openrouter.ai/api/v1/models/{id}/endpoints on 2026-11-11. Pin a provider and disable fallbacks so results are repeatable; OpenRouter otherwise may route the same slug to different hosts and precisions. usage.cost from the Chat Completions response is recorded when present and treated as USD; otherwise cost is computed from these prices. :free and :batch variants are omitted. max_tokens (default 512) and reasoning (OpenRouter's unified `reasoning` request field) are per model: v0 runs used max_tokens=200 and provider-default reasoning, which truncated Haiku 5.5 (adaptive thinking) and gpt-oss-20b (always reasons) mid-JSON.",
   "checked": "2026-11-11",
   "source": "https://openrouter.ai/api/v1/models",
   "endpoints_source": "https://openrouter.ai/api/v1/models/{id}/endpoints",
@@ -15,11 +15,17 @@
       "pinned_provider": "anthropic",
       "allow_fallbacks": false,
       "response_format": "json_object",
-      "input": 0.10,
-      "output": 0.50,
-      "env": ["OPENROUTER_API_KEY"],
+      "input": 0.1,
+      "output": 0.5,
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
       "role": "reference",
-      "notes": "Official Anthropic endpoint. Catalog and pin both list $0.10/$0.50, matching Anthropic's direct price."
+      "notes": "Official Anthropic endpoint. Catalog and pin both list $0.10/$0.50, matching Anthropic's direct price. Haiku 5.5 thinks adaptively by default (up to ~200 reasoning tokens on some comments); reasoning is disabled for this classification task.",
+      "max_tokens": 512,
+      "reasoning": {
+        "enabled": false
+      }
     },
     "or-gemma-4-26b": {
       "provider": "openrouter",
@@ -31,8 +37,14 @@
       "response_format": "json_object",
       "input": 0.07,
       "output": 0.34,
-      "env": ["OPENROUTER_API_KEY"],
-      "notes": "Exact Gemma 4 26B A4B match. Pinned to DeepInfra fp8 (supports response_format). Catalog list price is $0.08/$0.10 (Makora); Cloudflare, the production Discuss stack, is $0.10/$0.30."
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "Exact Gemma 4 26B A4B match. Pinned to DeepInfra fp8 (supports response_format). Catalog list price is $0.08/$0.10 (Makora); Cloudflare, the production Discuss stack, is $0.10/$0.30.",
+      "max_tokens": 512,
+      "reasoning": {
+        "enabled": false
+      }
     },
     "or-llama-3.1-8b": {
       "provider": "openrouter",
@@ -44,8 +56,11 @@
       "response_format": "json_object",
       "input": 0.02,
       "output": 0.04,
-      "env": ["OPENROUTER_API_KEY"],
-      "notes": "DeepInfra fp8 matches the catalog list price. Groq is also available at $0.05/$0.08."
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "DeepInfra fp8 matches the catalog list price. Groq is also available at $0.05/$0.08.",
+      "max_tokens": 512
     },
     "or-llama-3.2-3b": {
       "provider": "openrouter",
@@ -57,8 +72,11 @@
       "response_format": null,
       "input": 0.05,
       "output": 0.33,
-      "env": ["OPENROUTER_API_KEY"],
-      "notes": "Only two hosts: Parasail bf16 (structured_outputs, no response_format) and Cloudflare (neither). response_format is omitted so the request is not rejected."
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "Only two hosts: Parasail bf16 (structured_outputs, no response_format) and Cloudflare (neither). response_format is omitted so the request is not rejected.",
+      "max_tokens": 512
     },
     "or-gpt-oss-20b": {
       "provider": "openrouter",
@@ -70,8 +88,14 @@
       "response_format": "json_object",
       "input": 0.03,
       "output": 0.14,
-      "env": ["OPENROUTER_API_KEY"],
-      "notes": "Pinned to DeepInfra bf16, close to the catalog list price of $0.03/$0.13. Groq (the original direct-provider comparison) is $0.075/$0.30."
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "Pinned to DeepInfra bf16, close to the catalog list price of $0.03/$0.13. Groq (the original direct-provider comparison) is $0.075/$0.30. gpt-oss cannot turn reasoning off (enabled:false and effort:none return 400); effort 'minimal' keeps it to a few tokens. max_tokens 1024 leaves room if it reasons anyway.",
+      "max_tokens": 1024,
+      "reasoning": {
+        "effort": "minimal"
+      }
     },
     "or-ministral-3-3b": {
       "provider": "openrouter",
@@ -81,10 +105,13 @@
       "pinned_provider": "mistral",
       "allow_fallbacks": false,
       "response_format": "json_object",
-      "input": 0.10,
-      "output": 0.10,
-      "env": ["OPENROUTER_API_KEY"],
-      "notes": "This is Ministral 3 3B (dated 2512). Only Mistral hosts it. The base slug 'mistral' matches the ZDR endpoint at list price and the EU endpoint at $0.11/$0.11."
+      "input": 0.1,
+      "output": 0.1,
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "This is Ministral 3 3B (dated 2512). Only Mistral hosts it. The base slug 'mistral' matches the ZDR endpoint at list price and the EU endpoint at $0.11/$0.11.",
+      "max_tokens": 512
     },
     "or-nemotron-3.5-lightning": {
       "provider": "openrouter",
@@ -96,8 +123,14 @@
       "response_format": "json_object",
       "input": 0.06,
       "output": 0.16,
-      "env": ["OPENROUTER_API_KEY"],
-      "notes": "Present on OpenRouter. Fireworks ($0.05/$0.20, the original direct-provider comparison) was status -5 (unhealthy) on 2026-11-11, so the pin is DeepInfra bf16 instead."
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "Present on OpenRouter. Fireworks ($0.05/$0.20, the original direct-provider comparison) was status -5 (unhealthy) on 2026-11-11, so the pin is DeepInfra bf16 instead.",
+      "max_tokens": 512,
+      "reasoning": {
+        "enabled": false
+      }
     },
     "or-gemini-2.5-flash-lite": {
       "provider": "openrouter",
@@ -107,10 +140,13 @@
       "pinned_provider": "google-ai-studio",
       "allow_fallbacks": false,
       "response_format": "json_object",
-      "input": 0.10,
-      "output": 0.40,
-      "env": ["OPENROUTER_API_KEY"],
-      "notes": "Pinned to the standard Google AI Studio endpoint, not flex ($0.05/$0.20) or priority ($0.18/$0.72). Newer Gemini 3.1/3.5 Flash Lite models are more expensive and are not in this suite."
+      "input": 0.1,
+      "output": 0.4,
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "Pinned to the standard Google AI Studio endpoint, not flex ($0.05/$0.20) or priority ($0.18/$0.72). Newer Gemini 3.1/3.5 Flash Lite models are more expensive and are not in this suite.",
+      "max_tokens": 512
     },
     "or-mistral-nemo": {
       "provider": "openrouter",
@@ -122,9 +158,28 @@
       "response_format": "json_object",
       "input": 0.029,
       "output": 0.03,
-      "env": ["OPENROUTER_API_KEY"],
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
       "role": "extra-cheap",
-      "notes": "Extra: a capable ~12B instruct model at $0.029/$0.03, among the cheapest OpenRouter models that still support response_format. Added as a notably cheap comparison point."
+      "notes": "Extra: a capable ~12B instruct model at $0.029/$0.03, among the cheapest OpenRouter models that still support response_format. Added as a notably cheap comparison point.",
+      "max_tokens": 512
+    },
+    "or-llama-3.1-8b-groq": {
+      "provider": "openrouter",
+      "name": "Meta: Llama 3.1 8B Instruct (Groq)",
+      "slug": "meta-llama/llama-3.1-8b-instruct",
+      "model": "meta-llama/llama-3.1-8b-instruct",
+      "pinned_provider": "groq",
+      "allow_fallbacks": false,
+      "response_format": "json_object",
+      "input": 0.05,
+      "output": 0.08,
+      "env": [
+        "OPENROUTER_API_KEY"
+      ],
+      "notes": "Same model pinned to Groq. Added 2026-11-11 for prompt iteration because DeepInfra's shared pool returned 429 engine_overloaded for over 10 minutes. Groq list price $0.05/$0.08 (checked via the endpoints API 2026-11-11).",
+      "max_tokens": 512
     }
   },
   "unavailable": []

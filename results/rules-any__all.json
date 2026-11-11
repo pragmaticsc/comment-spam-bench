@@ -71,16 +71,47 @@
     "fpr_ham_hard_negatives": {
       "n": 24,
       "fpr": 0.041666666666666664
+    },
+    "fpr_ham_real": {
+      "n": 196,
+      "fpr": 0.1836734693877551
+    },
+    "n_errors": 0,
+    "error_rate": 0.0,
+    "answered": {
+      "n": 357,
+      "n_spam": 137,
+      "n_ham": 220,
+      "tp": 21,
+      "fp": 37,
+      "fn": 116,
+      "tn": 183,
+      "precision": 0.3620689655172414,
+      "recall": 0.15328467153284672,
+      "f1": 0.2153846153846154,
+      "fpr_ham": 0.16818181818181818,
+      "fpr_ham_real": {
+        "n": 196,
+        "fpr": 0.1836734693877551
+      },
+      "fpr_ham_hard_negatives": {
+        "n": 24,
+        "fpr": 0.041666666666666664
+      }
     }
   },
   "usage": {
     "errors": 0,
     "error_rate": 0.0,
+    "truncated": 0,
+    "mean_reasoning_tokens": 0.0,
     "mean_input_tokens": 0.0,
     "mean_output_tokens": 0.0,
     "latency_ms_p50": 0.02993999805767089,
     "latency_ms_p95": 0.08795599860604848,
-    "usd_per_1k_comments": 0.0
+    "usd_per_1k_comments": 0.0,
+    "usd_total": 0.0,
+    "cost_basis": "config_price"
   },
   "price": {
     "input": 0.0,

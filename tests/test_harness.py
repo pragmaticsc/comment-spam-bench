@@ -84,7 +84,7 @@ def test_prompt_treats_comment_as_untrusted():
 def test_parse_output():
     assert parse_output('```json\n{"label":"spam","category":"llm_promo","reason":"Promo."}\n```')["category"] == "llm_promo"
     assert parse_output('{"label":"SPAM","category":"made_up","reason":"x"}')["category"] == "other"
-    assert parse_output('Sure! {"label":"ham","category":"link_seo","reason":null}') == {"label": "ham", "category": None, "reason": None}
+    assert parse_output('Sure! {"label":"ham","category":"link_seo","reason":null}') == {"label": "ham", "category": None, "reason": None, "score": None}
     with pytest.raises(ParseError):
         parse_output("I think this is spam")
     with pytest.raises(ParseError):
@@ -136,3 +136,12 @@ def test_every_configured_model_has_a_price():
     for k in list(models) + ["rules", "rules-any", "bow-logreg", "mock"]:
         assert k in prices, k
         assert prices[k]["source"] or prices[k].get("checked")
+
+
+def test_parse_output_skips_braces_in_prose():
+    raw = 'This is spintax ({Great|Awesome}, {post|article}), a leaked bot template.\n{"label": "spam", "category": "other", "score": 97, "reason": "Unrendered spintax template."}'
+    out = parse_output(raw)
+    assert out["label"] == "spam" and out["category"] == "other" and out["score"] == 97
+    assert parse_output('{"label":"ham","category":null,"reason":null}\n{"label":"spam"}')["label"] == "ham"
+    with pytest.raises(ParseError):
+        parse_output('{"label": "spam", "reason": "cut off')

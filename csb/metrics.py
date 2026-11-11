@@ -22,7 +22,23 @@ def percentile(xs: list[float], q: float) -> float | None:
 
 
 def classification(gold: list[dict], preds: list[dict]) -> dict:
+    """Scores with errors counted as ham (fail-open, as deployed), plus the error rate and the same
+    core scores on answered items only, so a model that errors a lot can't hide behind either view."""
     assert len(gold) == len(preds)
+    rec = _classification(gold, preds)
+    answered = [(g, p) for g, p in zip(gold, preds) if not p.get("error")]
+    n_err = len(gold) - len(answered)
+    rec["n_errors"] = n_err
+    rec["error_rate"] = _div(n_err, len(gold))
+    ag = [g for g, _ in answered]
+    ap = [p for _, p in answered]
+    sub = _classification(ag, ap)
+    rec["answered"] = {k: sub[k] for k in ("n", "n_spam", "n_ham", "tp", "fp", "fn", "tn", "precision",
+                                             "recall", "f1", "fpr_ham", "fpr_ham_real", "fpr_ham_hard_negatives")}
+    return rec
+
+
+def _classification(gold: list[dict], preds: list[dict]) -> dict:
     tp = fp = fn = tn = 0
     cat_total: dict[str, int] = defaultdict(int)
     cat_hit: dict[str, int] = defaultdict(int)
@@ -54,6 +70,8 @@ def classification(gold: list[dict], preds: list[dict]) -> dict:
         "category_accuracy_on_tp": _div(cat_correct, tp),
         "fpr_ham_by_provenance": _fpr_by(gold, preds, lambda g: g.get("provenance", "unknown")),
         "fpr_ham_hard_negatives": _fpr_by(gold, preds, lambda g: "hard_negative" if "hard_negative" in (g.get("tags") or []) else None).get("hard_negative"),
+        # Real reader comments (Civil Comments), excluding the hand-written tricky hard negatives.
+        "fpr_ham_real": _fpr_by(gold, preds, lambda g: "real" if g.get("provenance") == "civil_comments_cc0" and "hard_negative" not in (g.get("tags") or []) else None).get("real"),
     }
 
 
@@ -77,6 +95,8 @@ def usage(preds: list[dict], price: dict | None) -> dict:
     out = [p.get("output_tokens", 0) for p in preds]
     lat = [p.get("latency_ms", 0.0) for p in preds if not p.get("error")]
     errors = sum(1 for p in preds if p.get("error"))
+    truncated = sum(1 for p in preds if (p.get("error") or "").startswith("truncated") or p.get("finish_reason") in ("length", "max_tokens"))
+    reasoning = [int(p.get("reasoning_tokens") or 0) for p in preds]
     mean_in, mean_out = _div(sum(inp), n) or 0.0, _div(sum(out), n) or 0.0
     total = 0.0
     reported = 0
@@ -99,7 +119,8 @@ def usage(preds: list[dict], price: dict | None) -> dict:
     else:
         basis, cost, total = None, None, None
     return {
-        "errors": errors, "error_rate": _div(errors, n),
+        "errors": errors, "error_rate": _div(errors, n), "truncated": truncated,
+        "mean_reasoning_tokens": _div(sum(reasoning), n) or 0.0,
         "mean_input_tokens": mean_in, "mean_output_tokens": mean_out,
         "latency_ms_p50": percentile(lat, 0.5), "latency_ms_p95": percentile(lat, 0.95),
         "usd_per_1k_comments": cost,

@@ -5,7 +5,7 @@
   "model": "mistralai/mistral-nemo",
   "split": "all",
   "dataset": "data/v0/seed.jsonl",
-  "prompt_version": "v0.1",
+  "prompt_version": "v1",
   "harness_version": "0.0.1",
   "created": "2026-11-11T15:51:32+00:00",
   "trained_on": null,
@@ -71,11 +71,40 @@
     "fpr_ham_hard_negatives": {
       "n": 24,
       "fpr": 0.125
+    },
+    "fpr_ham_real": {
+      "n": 196,
+      "fpr": 0.20918367346938777
+    },
+    "n_errors": 0,
+    "error_rate": 0.0,
+    "answered": {
+      "n": 357,
+      "n_spam": 137,
+      "n_ham": 220,
+      "tp": 116,
+      "fp": 44,
+      "fn": 21,
+      "tn": 176,
+      "precision": 0.725,
+      "recall": 0.8467153284671532,
+      "f1": 0.7811447811447811,
+      "fpr_ham": 0.2,
+      "fpr_ham_real": {
+        "n": 196,
+        "fpr": 0.20918367346938777
+      },
+      "fpr_ham_hard_negatives": {
+        "n": 24,
+        "fpr": 0.125
+      }
     }
   },
   "usage": {
     "errors": 0,
     "error_rate": 0.0,
+    "truncated": 0,
+    "mean_reasoning_tokens": 0.0,
     "mean_input_tokens": 382.03361344537814,
     "mean_output_tokens": 24.915966386554622,
     "latency_ms_p50": 1510.4299099984928,
@@ -4390,5 +4419,8 @@
   "aborted": null,
   "n_requested": 357,
   "n_resumed": 0,
-  "n_completed": 357
+  "n_completed": 357,
+  "prompt_version_original_label": "v0.1",
+  "max_tokens": 200,
+  "reasoning": null
 }

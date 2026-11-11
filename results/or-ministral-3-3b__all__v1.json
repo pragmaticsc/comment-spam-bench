@@ -5,7 +5,7 @@
   "model": "mistralai/ministral-3b-2512",
   "split": "all",
   "dataset": "data/v0/seed.jsonl",
-  "prompt_version": "v0.1",
+  "prompt_version": "v1",
   "harness_version": "0.0.1",
   "created": "2026-11-11T15:47:35+00:00",
   "trained_on": null,
@@ -71,11 +71,40 @@
     "fpr_ham_hard_negatives": {
       "n": 24,
       "fpr": 0.20833333333333334
+    },
+    "fpr_ham_real": {
+      "n": 196,
+      "fpr": 0.32142857142857145
+    },
+    "n_errors": 2,
+    "error_rate": 0.0056022408963585435,
+    "answered": {
+      "n": 355,
+      "n_spam": 136,
+      "n_ham": 219,
+      "tp": 121,
+      "fp": 68,
+      "fn": 15,
+      "tn": 151,
+      "precision": 0.6402116402116402,
+      "recall": 0.8897058823529411,
+      "f1": 0.7446153846153846,
+      "fpr_ham": 0.3105022831050228,
+      "fpr_ham_real": {
+        "n": 195,
+        "fpr": 0.3230769230769231
+      },
+      "fpr_ham_hard_negatives": {
+        "n": 24,
+        "fpr": 0.20833333333333334
+      }
     }
   },
   "usage": {
     "errors": 2,
     "error_rate": 0.0056022408963585435,
+    "truncated": 0,
+    "mean_reasoning_tokens": 0.0,
     "mean_input_tokens": 384.03361344537814,
     "mean_output_tokens": 39.338935574229694,
     "latency_ms_p50": 660.6320879945997,
@@ -4390,5 +4419,8 @@
   "aborted": null,
   "n_requested": 357,
   "n_resumed": 0,
-  "n_completed": 357
+  "n_completed": 357,
+  "prompt_version_original_label": "v0.1",
+  "max_tokens": 200,
+  "reasoning": null
 }

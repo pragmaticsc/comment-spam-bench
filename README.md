@@ -101,11 +101,25 @@ Results go to `results/<run>__<split>.json` (metrics plus every prediction) and 
 | `or-*` (suite `openrouter`) | Same models via OpenRouter Chat Completions; see below | `OPENROUTER_API_KEY` |
 
 Paid providers only run with `--allow-paid`, and only read keys from the environment. Try `--limit 20`
-first. Every LLM gets the same prompt (`csb/prompt.py`): the comment is passed as a JSON string and the
-system prompt tells the model to treat it as untrusted data. If a call fails or returns unparseable output,
-the item is counted as an error and scored as ham (fail-open, the way Discuss falls back), so error rates
-show up in both the error column and recall. Direct-provider ids (`haiku-5.5`, `workers-*`, and so on) have
-not been run yet; the request code is tested against fake responses only.
+first. Every LLM gets the same versioned prompt (`prompts/vN.txt`, selected with `--prompt`, default `v1`):
+the comment is passed as a JSON string and the system prompt tells the model to treat it as untrusted data.
+LLM result files are named `results/<run>__<split>__<prompt>.json` and record the prompt version,
+`max_tokens` and reasoning settings.
+
+If a call returns truncated or unparseable output, the item is recorded as an error with the raw output
+(first 300 chars) and `finish_reason`, and scored as ham (fail-open, the way Discuss falls back). Metrics
+report both views: P/R/F1 with errors as ham, the error rate, and F1 on answered items only. Failed
+requests (rate limits, outages) are retried on the next `--resume` run instead of being kept as answers.
+Direct-provider ids (`haiku-5.5`, `workers-*`, and so on) have not been run yet; the request code is tested
+against fake responses only.
+
+**Output-token limits and reasoning.** The first suite run used `max_tokens: 200` and provider-default
+reasoning. Haiku 5.5 thinks adaptively (up to ~200 reasoning tokens on some comments) and gpt-oss-20b
+always reasons, so 34 Haiku and 69 gpt-oss answers were cut off mid-JSON and counted as ham. Per-model
+`max_tokens` (default 512, 1024 for gpt-oss) and `reasoning` now live in `config/openrouter_models.json`:
+reasoning is off (`{"enabled": false}`) for Haiku, Gemma and Nemotron, and `{"effort": "minimal"}` for
+gpt-oss, which rejects `enabled: false` and `effort: none`. The truncated runs are kept in
+`results/superseded/`.
 
 Cost per 1,000 comments = mean tokens per comment × prices in `config/prices.json` (each price has a source
 URL and the date it was checked). OpenRouter runs prefer `usage.cost` from the API response when present.
@@ -134,36 +148,101 @@ the project can appear on OpenRouter's app list.
 
 Run ids: `or-haiku-5.5`, `or-gemma-4-26b`, `or-llama-3.1-8b`, `or-llama-3.2-3b`, `or-gpt-oss-20b`,
 `or-ministral-3-3b`, `or-nemotron-3.5-lightning`, `or-gemini-2.5-flash-lite`, plus `or-mistral-nemo` as an
-extra cheap ~12B comparison. All of the originally requested models were on OpenRouter on 2026-11-11.
+extra cheap ~12B comparison. All of the originally requested models were on OpenRouter on 2026-11-11. `or-llama-3.1-8b-groq` is the same Llama model pinned to Groq.
+
+Prompt iteration (dev only), then the chosen finalists on test:
+
+```sh
+python -m csb.run --provider or-gemma-4-26b --provider or-haiku-5.5 --prompt v3 --prompt v4 \
+    --split dev --allow-paid --max-spend 2
+python scripts/rescore.py results/*.json   # recompute metrics from stored predictions, no API calls
+```
 
 ## Current results (seed set, harness check only)
 
-From `results/LEADERBOARD.md`, test split (143 items: 55 spam, 88 ham):
+Full tables in `results/LEADERBOARD.md`. Test split (143 items: 55 spam, 88 ham, of which 78 real and 10
+tricky hand-written ham). Prompt candidates were picked on dev and run on test once.
 
-| Run | FPR on ham | FPR on hard-negative ham | Precision | Recall | F1 |
-|---|---|---|---|---|---|
-| rules (Discuss threshold 70) | 0.0% | 0.0% (n=10) | n/a | 0.000 | n/a |
-| rules-any (any signal) | 12.5% | 10.0% (n=10) | 0.421 | 0.145 | 0.216 |
-| bow-logreg (trained on dev) | 19.3% | 70.0% (n=10) | 0.746 | 0.909 | 0.820 |
-| mock (coin flip, sanity) | 48.9% | 30.0% (n=10) | 0.386 | 0.491 | 0.432 |
+| Model | Prompt | FPR real ham | FPR tricky ham | P | R | F1 | Err | $ / 1k |
+|---|---|---|---|---|---|---|---|---|
+| Gemma 4 26B | v1 | 0.0% | 0.0% | 1.000 | 0.964 | 0.981 | 0% | $0.036 |
+| Gemma 4 26B | v3 | 0.0% | 0.0% | 1.000 | 1.000 | 1.000 | 0% | $0.106 |
+| Gemma 4 26B | v4 | 0.0% | 0.0% | 1.000 | 1.000 | 1.000 | 0% | $0.105 |
+| Haiku 5.5 | v1 | 1.3% | 0.0% | 0.981 | 0.945 | 0.963 | 0% | $0.075 |
+| Haiku 5.5 | v3 | 0.0% | 0.0% | 1.000 | 0.964 | 0.981 | 0.7% | $0.213 |
+| Haiku 5.5 | v4 | 0.0% | 0.0% | 1.000 | 0.982 | 0.991 | 0% | $0.213 |
+| Llama 3.1 8B (Groq) | v1 | 17.9% | 10.0% | 0.762 | 0.873 | 0.814 | 0% | $0.023 |
+| Llama 3.1 8B (Groq) | v3 | 2.6% | 0.0% | 0.963 | 0.945 | 0.954 | 0% | $0.046 |
+| Llama 3.1 8B (Groq) | v4 | 2.6% | 0.0% | 0.962 | 0.927 | 0.944 | 0% | $0.045 |
+| gpt-oss-20b | v1 | 1.3% | 0.0% | 0.978 | 0.800 | 0.880 | 0% | $0.018 |
+| gpt-oss-20b | v3 | 1.3% | 0.0% | 0.981 | 0.927 | 0.953 | 0% | $0.046 |
+| gpt-oss-20b | v4 | 1.3% | 0.0% | 0.980 | 0.891 | 0.933 | 0% | $0.046 |
+| Nemotron 3.5 Lightning | v1 | 0.0% | 0.0% | 1.000 | 0.673 | 0.804 | 1.4% | $0.030 |
+| Nemotron 3.5 Lightning | v3 | 2.6% | 0.0% | 0.961 | 0.891 | 0.925 | 0% | $0.087 |
+| Nemotron 3.5 Lightning | v4 | 1.3% | 0.0% | 0.980 | 0.873 | 0.923 | 0% | $0.086 |
+| rules (Discuss threshold 70) | - | 0.0% | 0.0% | n/a | 0.000 | n/a | 0% | $0 |
+| bow-logreg (trained on dev) | - | 12.8% | 70.0% | 0.746 | 0.909 | 0.820 | 0% | $0 |
 
-Read with the caveats above. Two things are still worth knowing:
+What this does and does not show:
+
+- The richer prompts (v3, v4) raise recall for every model, mostly on `llm_promo`, `repetitive_flood` and
+  `engagement_bait`, and cut Llama 3.1 8B's false-positive rate on real comments from ~18% to ~3%.
+- They roughly triple input tokens (~400 to ~1,350), so cost per 1,000 comments goes up 2-3x. It is still
+  about 5-21 cents per 1,000. Prompt caching would claw much of that back, since the system prompt is fixed.
+- v3 and v4 are within noise of each other: one or two items separate them for every model. v4's extra
+  citation guidance helped Haiku and gpt-oss on dev and hurt Llama and Nemotron.
+- With this few items, a 1-item change moves recall by ~1.8 points and FPR on real ham by ~1.3 points.
+  "Gemma 1.000" means "no misses among 143 mostly synthetic items", not "perfect".
+- Llama 3.1 8B with prompt v1 flags far more real comments on Groq (17.9% test) than on DeepInfra fp8
+  (10.7% across all items in the first run). The host matters, so every result records its pinned provider.
+
+### Prompt iteration
+
+Prompts are versioned in `prompts/` and never edited after they have results; a change is a new version.
+
+| Version | What changed | ~system tokens |
+|---|---|---|
+| v1 | Original prompt (recorded as `v0.1` in the first run): short spam/ham definition, category list, untrusted-input rule | 340 |
+| v2 | Full definition with a "main purpose" test; explicit ham list (citing sources, genuine recommendations, author self-links, disclosed affiliations); one-line definitions of the 8 categories with tie-breaks; calibrated `score` 0-100 (spam if >= 50); reason <= 25 words / 200 chars | 950 |
+| v3 | v2 + 10 short synthetic contrastive examples (promo vs genuine product experience, citation vs SEO link, ad after an on-topic sentence, flood, engagement bait, fake moderator notice, injection + scam) | 1,250 |
+| v4 | v3 + a "who benefits?" test, stronger rules that links to news/Wikipedia/YouTube/advocacy sites are citations, sarcastic "offers" are ham, and political slogans repeated are flood; tightened wording | 1,250 |
+
+Method, to limit overfitting to a small seed set:
+
+1. Iterate on the **dev** split only (214 items), across five models (Gemma 4 26B, Haiku 5.5, Llama 3.1 8B,
+   gpt-oss-20b, Nemotron 3.5 Lightning). Read dev errors, write the next version, and rerun it. No test
+   item was read while writing prompts.
+2. Examples in prompts are newly written and checked for overlap with the dataset: the highest word
+   Jaccard similarity between any example and any test item is 0.20.
+3. Pick finalists on dev (v1 as the baseline, v3 for the best mean dev F1, v4 for the best results on Haiku
+   and gpt-oss) and run them on **test** once. Test results were not used to change anything.
+
+Dev means across the five models: v1 F1 0.871 / FPR 7.6%; v2 0.929 / 2.0%; v3 0.966 / 2.1%; v4 0.962 / 2.4%.
+
+Llama 3.1 8B was pinned to Groq for the prompt runs (`or-llama-3.1-8b-groq`) because DeepInfra's shared
+pool returned 429 for over 10 minutes. Its numbers are not directly comparable to the DeepInfra
+`or-llama-3.1-8b` row.
+
+Spend for the token-limit fix, prompt iteration and test runs was about $0.54 on OpenRouter.
+
+### Earlier baseline notes
 
 - At Discuss's threshold the rule filter flags **nothing** in this set, spam included: no single rule
-  reaches 70 on its own. Even at "any signal" it only finds link drops and floods (0% on scams, phishing,
-  engagement bait and LLM promo) while flagging real readers who cite sources.
+  reaches 70 on its own. Even at "any signal" it only finds link drops and floods, and flags real readers
+  who cite sources.
 - The mock lands near chance, which is what it should do.
 
 ## Layout
 
 ```
-csb/               harness: schema/validator, rules port, prompt, providers, metrics, CLI, leaderboard
+csb/               harness: schema/validator, rules port, prompt loader/parser, providers, metrics, CLI, leaderboard
+prompts/           versioned system prompts (v1 = original baseline)
 config/            models.json, prices.json, openrouter_models.json (OpenRouter slugs, pins, dated prices)
 data/src/          inputs: Civil Comments sample (with toxicity scores), synthetic items
 data/v0/seed.jsonl built dataset
 schema/            JSON Schema for one item
-scripts/           build_seed.py, validate.py, sample_civil_comments.py
-results/           result JSON files and LEADERBOARD.md
+scripts/           build_seed.py, validate.py, sample_civil_comments.py, rescore.py
+results/           result JSON files and LEADERBOARD.md; results/superseded/ keeps replaced runs
 tests/             pytest suite, incl. a parity fixture from discuss/src/rules.ts
 ```
 

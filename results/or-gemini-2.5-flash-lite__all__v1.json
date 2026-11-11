@@ -5,7 +5,7 @@
   "model": "google/gemini-2.5-flash-lite",
   "split": "all",
   "dataset": "data/v0/seed.jsonl",
-  "prompt_version": "v0.1",
+  "prompt_version": "v1",
   "harness_version": "0.0.1",
   "created": "2026-11-11T15:49:05+00:00",
   "trained_on": null,
@@ -71,11 +71,40 @@
     "fpr_ham_hard_negatives": {
       "n": 24,
       "fpr": 0.0
+    },
+    "fpr_ham_real": {
+      "n": 196,
+      "fpr": 0.0
+    },
+    "n_errors": 1,
+    "error_rate": 0.0028011204481792717,
+    "answered": {
+      "n": 356,
+      "n_spam": 136,
+      "n_ham": 220,
+      "tp": 106,
+      "fp": 0,
+      "fn": 30,
+      "tn": 220,
+      "precision": 1.0,
+      "recall": 0.7794117647058824,
+      "f1": 0.8760330578512397,
+      "fpr_ham": 0.0,
+      "fpr_ham_real": {
+        "n": 196,
+        "fpr": 0.0
+      },
+      "fpr_ham_hard_negatives": {
+        "n": 24,
+        "fpr": 0.0
+      }
     }
   },
   "usage": {
     "errors": 1,
     "error_rate": 0.0028011204481792717,
+    "truncated": 0,
+    "mean_reasoning_tokens": 0.0,
     "mean_input_tokens": 376.40056022408965,
     "mean_output_tokens": 23.355742296918766,
     "latency_ms_p50": 475.9743604990945,
@@ -4390,5 +4419,8 @@
   "aborted": null,
   "n_requested": 357,
   "n_resumed": 0,
-  "n_completed": 357
+  "n_completed": 357,
+  "prompt_version_original_label": "v0.1",
+  "max_tokens": 200,
+  "reasoning": null
 }

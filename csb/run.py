@@ -3,6 +3,9 @@
     python -m csb.run --provider rules --provider mock            # offline, free
     python -m csb.run --provider haiku-5.5 --allow-paid --limit 20 # real API call, costs money
     python -m csb.run --suite openrouter --allow-paid --split all --max-spend 2
+    python -m csb.run --provider or-gemma-4-26b --prompt v3 --split dev --allow-paid  # prompt iteration
+
+LLM results are written to results/<run>__<split>__<prompt>.json; baselines to results/<run>__<split>.json.
 
 Trained providers (bow-logreg, embed-*) fit on dev and are scored on test only.
 Paid OpenRouter runs resume completed items, retry 429s, and abort if estimated spend exceeds --max-spend.
@@ -20,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from . import __version__
 from .leaderboard import write_leaderboard
 from .metrics import classification, judge_reasons, reason_format_checks, usage
-from .prompt import PROMPT_VERSION
+from .prompt import DEFAULT_PROMPT, available_prompts
 from .providers import (
     ROOT, OFFLINE, FatalProviderError, MissingKey, Provider,
     cost_from_price, load_models, load_openrouter_config, make_provider,
@@ -116,14 +119,26 @@ class SpendTracker:
                 raise SpendLimitExceeded(projected, self.cap)
 
 
-def existing_predictions(path: str | None) -> dict[str, dict]:
+SETTINGS_KEYS = ("model", "prompt_version", "max_tokens", "reasoning")
+
+
+def existing_predictions(path: str | None, expect: dict | None = None) -> dict[str, dict]:
+    """Predictions already in a result file. If `expect` is given and the file was produced with
+    different settings (model, prompt, max_tokens, reasoning), nothing is reused."""
     if not path or not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
+    if expect:
+        stale = {k: (data[k], v) for k, v in expect.items() if k in data and data[k] != v}
+        if stale:
+            print(f"{os.path.basename(path)}: settings changed {stale}; not resuming", file=sys.stderr)
+            return {}
     out: dict[str, dict] = {}
     for p in data.get("predictions") or []:
         iid = p.get("id")
+        if (p.get("error") or "").startswith("request_failed"):
+            continue  # transport failure (rate limit, outage), not a model answer: retry it
         if iid:
             out[iid] = {k: v for k, v in p.items() if k != "id"}
     return out
@@ -137,7 +152,9 @@ def _result_dict(provider, run_id, split, dataset, limit, gold, preds, price, ex
         "model": provider.model,
         "split": split,
         "dataset": dataset,
-        "prompt_version": PROMPT_VERSION if provider.kind == "llm" else None,
+        "prompt_version": getattr(provider, "prompt_version", None) if provider.kind == "llm" else None,
+        "max_tokens": getattr(provider, "max_tokens", None) if provider.kind == "llm" else None,
+        "reasoning": getattr(provider, "reasoning", None) if provider.kind == "llm" else None,
         "harness_version": __version__,
         "created": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "trained_on": "dev" if provider.needs_training else None,
@@ -176,7 +193,11 @@ def evaluate(provider: Provider, run_id: str, items: list[dict], split: str, pri
     if limit:
         gold = gold[:limit]
 
-    preds_map: dict[str, dict] = existing_predictions(write_path) if resume else {}
+    expect = None
+    if provider.kind == "llm":
+        expect = {"model": provider.model, "prompt_version": getattr(provider, "prompt_version", None),
+                  "max_tokens": getattr(provider, "max_tokens", None), "reasoning": getattr(provider, "reasoning", None)}
+    preds_map: dict[str, dict] = existing_predictions(write_path, expect) if resume else {}
     n_resumed = 0
     for g in gold:
         if g["id"] in preds_map:
@@ -267,7 +288,8 @@ def evaluate(provider: Provider, run_id: str, items: list[dict], split: str, pri
 def _print_summary(run_id: str, split: str, res: dict, path: str) -> None:
     m = res["metrics"]
     fmt = lambda x: "n/a" if x is None else f"{x:.3f}"
-    bits = [f"{run_id} [{split}] n={m['n']} P={fmt(m['precision'])} R={fmt(m['recall'])} F1={fmt(m['f1'])} FPR(ham)={fmt(m['fpr_ham'])}"]
+    pv = f" {res['prompt_version']}" if res.get("prompt_version") else ""
+    bits = [f"{run_id}{pv} [{split}] n={m['n']} P={fmt(m['precision'])} R={fmt(m['recall'])} F1={fmt(m['f1'])} FPR(ham)={fmt(m['fpr_ham'])} err={m.get('n_errors', 0)}"]
     u = res["usage"]
     if u.get("usd_total") is not None:
         bits.append(f"spent=${u['usd_total']:.4f} (${u['usd_per_1k_comments']:.4f}/1k)")
@@ -287,6 +309,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--data", default=DEFAULT_DATA)
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--prompt", action="append", default=None,
+                    help=f"prompt version(s) from prompts/ for LLM providers (default {DEFAULT_PROMPT}); repeatable")
     ap.add_argument("--allow-paid", action="store_true", help="required for any provider that calls a paid API")
     ap.add_argument("--concurrency", type=int, default=4,
                     help="max in-flight paid API calls (default 4; offline providers run sequentially)")
@@ -308,6 +332,11 @@ def main(argv: list[str] | None = None) -> int:
         for rid in load_openrouter_config()["models"]:
             if rid not in run_ids:
                 run_ids.append(rid)
+
+    prompts: list[str] = list(a.prompt or [DEFAULT_PROMPT])
+    unknown = [pv for pv in prompts if pv not in available_prompts()]
+    if unknown:
+        ap.error(f"unknown --prompt {unknown}; known: {available_prompts()}")
 
     items, parse_errs = load_jsonl(a.data)
     rep = validate_items(items)
@@ -334,30 +363,34 @@ def main(argv: list[str] | None = None) -> int:
             if missing:
                 print(f"{run_id}: missing env {', '.join(missing)}", file=sys.stderr)
                 return 4
-        prov = make_provider(run_id)
-        split = "test" if prov.needs_training and a.split == "all" else a.split
-        path = os.path.join(a.out, f"{run_id}__{split}.json")
-        concurrency = 1 if not paid else a.concurrency
-        try:
-            res = evaluate(
-                prov, run_id, items, split, prices.get(run_id),
-                dataset=os.path.relpath(a.data, ROOT), limit=a.limit,
-                concurrency=concurrency, spend_tracker=tracker,
-                resume=a.resume, write_path=path,
-            )
-        except MissingKey as ex:
-            print(f"{run_id}: {ex}", file=sys.stderr)
-            return 4
-        abort_exc = res.pop("_abort_exc", None)
-        _print_summary(run_id, split, res, os.path.relpath(path, ROOT))
-        if abort_exc is not None:
-            print(f"{run_id}: {abort_exc}", file=sys.stderr)
-            write_leaderboard(a.out)
-            if isinstance(abort_exc, SpendLimitExceeded):
-                return 5
-            if isinstance(abort_exc, UnusualCostError):
-                return 6
-            return 7
+        for pv in prompts:
+            prov = make_provider(run_id, prompt_version=pv)
+            if prov.kind != "llm" and pv != prompts[0]:
+                continue  # baselines ignore the prompt; run them once
+            split = "test" if prov.needs_training and a.split == "all" else a.split
+            suffix = f"__{pv}" if prov.kind == "llm" else ""
+            path = os.path.join(a.out, f"{run_id}__{split}{suffix}.json")
+            concurrency = 1 if not paid else a.concurrency
+            try:
+                res = evaluate(
+                    prov, run_id, items, split, prices.get(run_id),
+                    dataset=os.path.relpath(a.data, ROOT), limit=a.limit,
+                    concurrency=concurrency, spend_tracker=tracker,
+                    resume=a.resume, write_path=path,
+                )
+            except MissingKey as ex:
+                print(f"{run_id}: {ex}", file=sys.stderr)
+                return 4
+            abort_exc = res.pop("_abort_exc", None)
+            _print_summary(run_id, split, res, os.path.relpath(path, ROOT))
+            if abort_exc is not None:
+                print(f"{run_id}: {abort_exc}", file=sys.stderr)
+                write_leaderboard(a.out)
+                if isinstance(abort_exc, SpendLimitExceeded):
+                    return 5
+                if isinstance(abort_exc, UnusualCostError):
+                    return 6
+                return 7
 
     write_leaderboard(a.out)
     return exit_code

@@ -5,7 +5,7 @@
   "model": "anthropic/claude-haiku-5.5",
   "split": "all",
   "dataset": "data/v0/seed.jsonl",
-  "prompt_version": "v0.1",
+  "prompt_version": "v1",
   "harness_version": "0.0.1",
   "created": "2026-11-11T15:37:14+00:00",
   "trained_on": null,
@@ -71,11 +71,40 @@
     "fpr_ham_hard_negatives": {
       "n": 24,
       "fpr": 0.0
+    },
+    "fpr_ham_real": {
+      "n": 196,
+      "fpr": 0.0
+    },
+    "n_errors": 34,
+    "error_rate": 0.09523809523809523,
+    "answered": {
+      "n": 323,
+      "n_spam": 104,
+      "n_ham": 219,
+      "tp": 93,
+      "fp": 0,
+      "fn": 11,
+      "tn": 219,
+      "precision": 1.0,
+      "recall": 0.8942307692307693,
+      "f1": 0.9441624365482234,
+      "fpr_ham": 0.0,
+      "fpr_ham_real": {
+        "n": 195,
+        "fpr": 0.0
+      },
+      "fpr_ham_hard_negatives": {
+        "n": 24,
+        "fpr": 0.0
+      }
     }
   },
   "usage": {
     "errors": 34,
     "error_rate": 0.09523809523809523,
+    "truncated": 0,
+    "mean_reasoning_tokens": 0.0,
     "mean_input_tokens": 558.5490196078431,
     "mean_output_tokens": 66.85714285714286,
     "latency_ms_p50": 936.7092580068856,
@@ -4390,5 +4419,9 @@
   "aborted": null,
   "n_requested": 357,
   "n_resumed": 20,
-  "n_completed": 357
+  "n_completed": 357,
+  "prompt_version_original_label": "v0.1",
+  "max_tokens": 200,
+  "reasoning": null,
+  "superseded_by": "or-haiku-5.5__all__v1.json (max_tokens raised, reasoning disabled/minimized)"
 }

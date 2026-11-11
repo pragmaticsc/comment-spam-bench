@@ -5,7 +5,7 @@
   "model": "meta-llama/llama-3.1-8b-instruct",
   "split": "all",
   "dataset": "data/v0/seed.jsonl",
-  "prompt_version": "v0.1",
+  "prompt_version": "v1",
   "harness_version": "0.0.1",
   "created": "2026-11-11T15:41:29+00:00",
   "trained_on": null,
@@ -71,11 +71,40 @@
     "fpr_ham_hard_negatives": {
       "n": 24,
       "fpr": 0.08333333333333333
+    },
+    "fpr_ham_real": {
+      "n": 196,
+      "fpr": 0.10714285714285714
+    },
+    "n_errors": 0,
+    "error_rate": 0.0,
+    "answered": {
+      "n": 357,
+      "n_spam": 137,
+      "n_ham": 220,
+      "tp": 107,
+      "fp": 23,
+      "fn": 30,
+      "tn": 197,
+      "precision": 0.823076923076923,
+      "recall": 0.781021897810219,
+      "f1": 0.8014981273408239,
+      "fpr_ham": 0.10454545454545454,
+      "fpr_ham_real": {
+        "n": 196,
+        "fpr": 0.10714285714285714
+      },
+      "fpr_ham_hard_negatives": {
+        "n": 24,
+        "fpr": 0.08333333333333333
+      }
     }
   },
   "usage": {
     "errors": 0,
     "error_rate": 0.0,
+    "truncated": 0,
+    "mean_reasoning_tokens": 0.0,
     "mean_input_tokens": 374.59103641456585,
     "mean_output_tokens": 30.792717086834735,
     "latency_ms_p50": 1646.532061000471,
@@ -4390,5 +4419,8 @@
   "aborted": null,
   "n_requested": 357,
   "n_resumed": 20,
-  "n_completed": 357
+  "n_completed": 357,
+  "prompt_version_original_label": "v0.1",
+  "max_tokens": 200,
+  "reasoning": null
 }

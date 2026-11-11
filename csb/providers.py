@@ -3,7 +3,7 @@
     {"label": "spam"|"ham", "category": str|None, "reason": str|None,
      "input_tokens": int, "output_tokens": int, "latency_ms": float, "error": str|None}
 
-LLM providers all get the same prompt (csb/prompt.py). API keys come from environment variables
+LLM providers all get the same prompt for a given prompt version (prompts/vN.txt, csb/prompt.py). API keys come from environment variables
 only. Nothing here runs at import time, and no paid API is called unless you select that provider.
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ import urllib.request
 from typing import Callable
 
 from . import rules
-from .prompt import SYSTEM_PROMPT, ParseError, parse_output, user_message
+from .prompt import DEFAULT_PROMPT, ParseError, parse_output, system_prompt, user_message
 from .schema import CATEGORIES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -126,10 +126,12 @@ class Provider:
 
 
 def _blank(label="ham", category=None, reason=None, error=None, inp=0, out=0, ms=0.0,
-           cost_usd=None, cost_source=None) -> dict:
-    return {"label": label, "category": category, "reason": reason, "input_tokens": inp,
-            "output_tokens": out, "latency_ms": ms, "error": error,
-            "cost_usd": cost_usd, "cost_source": cost_source}
+           cost_usd=None, cost_source=None, **extra) -> dict:
+    rec = {"label": label, "category": category, "reason": reason, "input_tokens": inp,
+           "output_tokens": out, "latency_ms": ms, "error": error,
+           "cost_usd": cost_usd, "cost_source": cost_source}
+    rec.update({k: v for k, v in extra.items() if v is not None})
+    return rec
 
 
 def cost_from_price(inp: int, out: int, price: dict | None) -> float | None:
@@ -282,13 +284,22 @@ class EmbedLogRegProvider(Provider):
 # ---------------- LLM providers ----------------
 class LLMProvider(Provider):
     kind = "llm"
-    max_tokens = 200
+    # 200 truncated reasoning models (Haiku 5.5 thinks adaptively; gpt-oss always reasons) mid-JSON.
+    # Non-reasoning answers are ~25-70 tokens, so 512 is ample headroom; per-model overrides in config.
+    max_tokens = 512
 
-    def __init__(self, model: str, transport: Callable[[dict], dict] | None = None):
+    def __init__(self, model: str, transport: Callable[[dict], dict] | None = None,
+                 prompt_version: str = DEFAULT_PROMPT, max_tokens: int | None = None):
         self.model = model
         self.transport = transport  # tests inject a fake; default does a real HTTPS call
+        self.prompt_version = prompt_version
+        self.system_prompt = system_prompt(prompt_version)
+        if max_tokens:
+            self.max_tokens = int(max_tokens)
 
-    def request(self, item) -> tuple[str, int, int]:
+    def request(self, item) -> tuple:
+        """Return (text, input_tokens, output_tokens[, reported_cost_usd[, meta]]).
+        meta may hold finish_reason ('length' = hit max_tokens) and reasoning_tokens."""
         raise NotImplementedError
 
     def predict(self, item):
@@ -297,20 +308,29 @@ class LLMProvider(Provider):
             result = self.request(item)
             raw, inp, out = result[0], result[1], result[2]
             reported_cost = result[3] if len(result) > 3 else None
+            meta = (result[4] if len(result) > 4 else None) or {}
         except MissingKey:
             raise
         except FatalProviderError:
             raise
         except Exception as ex:
-            return _blank(error=f"request_failed: {type(ex).__name__}", ms=(time.perf_counter() - t0) * 1000)
+            code = getattr(ex, "code", None)
+            return _blank(error=f"request_failed: {type(ex).__name__}{f' {code}' if code else ''}",
+                          ms=(time.perf_counter() - t0) * 1000)
         ms = (time.perf_counter() - t0) * 1000
         price = getattr(self, "price", None)
+        finish = meta.get("finish_reason")
+        extra = {"finish_reason": finish, "reasoning_tokens": meta.get("reasoning_tokens")}
         try:
             p = parse_output(raw)
         except ParseError as ex:
-            # Fail open (ham), like Discuss falls back rather than blocking a post. Counted as an error.
-            return attach_cost(_blank(error=f"parse_error: {ex}", inp=inp, out=out, ms=ms), reported_cost, price)
-        return attach_cost(_blank(p["label"], p["category"], p["reason"], inp=inp, out=out, ms=ms), reported_cost, price)
+            # Fail open (ham), like Discuss falls back rather than blocking a post. Counted as an error,
+            # and metrics report error rate and answered-only scores separately (csb/metrics.py).
+            kind = "truncated" if finish in ("length", "max_tokens") else "parse_error"
+            return attach_cost(_blank(error=f"{kind}: {ex}", inp=inp, out=out, ms=ms,
+                                      raw_output=(raw or "")[:300], **extra), reported_cost, price)
+        return attach_cost(_blank(p["label"], p["category"], p["reason"], inp=inp, out=out, ms=ms,
+                                  score=p.get("score"), **extra), reported_cost, price)
 
 
 class AnthropicProvider(LLMProvider):
@@ -319,7 +339,7 @@ class AnthropicProvider(LLMProvider):
     version = "2026-10-21"
 
     def request(self, item):
-        body = {"model": self.model, "max_tokens": self.max_tokens, "temperature": 0, "system": SYSTEM_PROMPT,
+        body = {"model": self.model, "max_tokens": self.max_tokens, "temperature": 0, "system": self.system_prompt,
                 "messages": [{"role": "user", "content": user_message(item["text"], item.get("page_context"))}]}
         if self.transport:
             data = self.transport(body)
@@ -327,7 +347,7 @@ class AnthropicProvider(LLMProvider):
             data = _post_json(self.url, {"x-api-key": _env("ANTHROPIC_API_KEY"), "anthropic-version": self.version}, body)
         text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
         u = data.get("usage", {})
-        return text, int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0))
+        return text, int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0)), None, {"finish_reason": data.get("stop_reason")}
 
 
 class OpenAICompatProvider(LLMProvider):
@@ -340,7 +360,7 @@ class OpenAICompatProvider(LLMProvider):
     def request(self, item):
         body = {"model": self.model, "max_tokens": self.max_tokens, "temperature": 0,
                 "response_format": {"type": "json_object"},
-                "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                "messages": [{"role": "system", "content": self.system_prompt},
                              {"role": "user", "content": user_message(item["text"], item.get("page_context"))}]}
         if self.transport:
             data = self.transport(body)
@@ -348,7 +368,8 @@ class OpenAICompatProvider(LLMProvider):
             data = _post_json(self.endpoint(), {"authorization": f"Bearer {_env(self.key_env)}"}, body)
         text = data["choices"][0]["message"].get("content") or ""
         u = data.get("usage", {})
-        return text, int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
+        finish = ((data.get("choices") or [{}])[0] or {}).get("finish_reason")
+        return text, int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0)), None, {"finish_reason": finish}
 
 
 class WorkersAIProvider(OpenAICompatProvider):
@@ -392,8 +413,10 @@ class OpenRouterProvider(LLMProvider):
     def __init__(self, model: str, pinned_provider: str | None = None, allow_fallbacks: bool = False,
                  response_format: str | None = "json_object", extra_body: dict | None = None,
                  price: dict | None = None, transport: Callable | None = None,
-                 sleep=time.sleep, urlopen=None):
-        super().__init__(model, transport=transport)
+                 sleep=time.sleep, urlopen=None, reasoning: dict | None = None,
+                 prompt_version: str = DEFAULT_PROMPT, max_tokens: int | None = None):
+        super().__init__(model, transport=transport, prompt_version=prompt_version, max_tokens=max_tokens)
+        self.reasoning = dict(reasoning) if reasoning else None
         self.pinned_provider = pinned_provider
         self.allow_fallbacks = allow_fallbacks
         self.response_format = response_format
@@ -421,13 +444,16 @@ class OpenRouterProvider(LLMProvider):
             "max_tokens": self.max_tokens,
             "temperature": 0,
             "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "system", "content": self.system_prompt},
                 {"role": "user", "content": user_message(item["text"], item.get("page_context"))},
             ],
             "provider": {"allow_fallbacks": self.allow_fallbacks},
         }
         if self.pinned_provider:
             body["provider"]["order"] = [self.pinned_provider]
+        if self.reasoning:
+            # OpenRouter's unified reasoning control, e.g. {"enabled": false} or {"effort": "minimal"}.
+            body["reasoning"] = dict(self.reasoning)
         if self.response_format == "json_schema":
             body["response_format"] = {
                 "type": "json_schema",
@@ -472,15 +498,18 @@ class OpenRouterProvider(LLMProvider):
         cost = u.get("cost")
         if cost is not None:
             cost = float(cost)
-        return text, inp, out, cost
+        meta = {"finish_reason": choice.get("finish_reason"),
+                "reasoning_tokens": (u.get("completion_tokens_details") or {}).get("reasoning_tokens")}
+        return text, inp, out, cost, meta
 
 
 LLM_CLASSES = {c.name: c for c in (AnthropicProvider, WorkersAIProvider, FireworksProvider, GroqProvider, MistralProvider)}
 OFFLINE = {"rules": RulesProvider, "rules-any": RulesAnyProvider, "mock": MockProvider, "bow-logreg": BowLogRegProvider}
 
 
-def make_provider(run_id: str) -> Provider:
-    """run_id is a key in config/models.json, config/openrouter_models.json, or an offline baseline name."""
+def make_provider(run_id: str, prompt_version: str = DEFAULT_PROMPT) -> Provider:
+    """run_id is a key in config/models.json, config/openrouter_models.json, or an offline baseline name.
+    prompt_version selects prompts/<version>.txt for LLM providers (ignored by baselines)."""
     if run_id in OFFLINE:
         return OFFLINE[run_id]()
     models = load_models()
@@ -498,5 +527,8 @@ def make_provider(run_id: str) -> Provider:
             response_format=m.get("response_format", "json_object"),
             extra_body=m.get("extra_body"),
             price=price,
+            reasoning=m.get("reasoning"),
+            max_tokens=m.get("max_tokens"),
+            prompt_version=prompt_version,
         )
-    return LLM_CLASSES[m["provider"]](model=m["model"])
+    return LLM_CLASSES[m["provider"]](model=m["model"], prompt_version=prompt_version, max_tokens=m.get("max_tokens"))

@@ -249,7 +249,7 @@ def test_cli_suite_runs_with_stubbed_provider(tmp_path, monkeypatch, items):
     # forgets to stub urlopen (the autouse fixture already blocks it).
     from csb import run as runmod
 
-    def fake_make(run_id):
+    def fake_make(run_id, prompt_version="v1"):
         def transport(body, headers=None):
             return _ok_body(cost=0.00001)
         cfg = load_openrouter_config()["models"][run_id]
@@ -257,6 +257,7 @@ def test_cli_suite_runs_with_stubbed_provider(tmp_path, monkeypatch, items):
             cfg["slug"], pinned_provider=cfg.get("pinned_provider"),
             response_format=cfg.get("response_format", "json_object"),
             transport=transport, price={"input": cfg["input"], "output": cfg["output"]},
+            prompt_version=prompt_version,
         )
 
     monkeypatch.setattr(runmod, "make_provider", fake_make)
@@ -265,8 +266,8 @@ def test_cli_suite_runs_with_stubbed_provider(tmp_path, monkeypatch, items):
         "--concurrency", "2", "--max-spend", "2", "--out", str(tmp_path),
     ])
     assert code == 0
-    written = sorted(p.name for p in tmp_path.glob("or-*__all.json"))
-    expected = sorted(f"{rid}__all.json" for rid in openrouter_suite_ids())
+    written = sorted(p.name for p in tmp_path.glob("or-*__all__v1.json"))
+    expected = sorted(f"{rid}__all__v1.json" for rid in openrouter_suite_ids())
     assert written == expected
     one = json.loads((tmp_path / written[0]).read_text())
     assert one["metrics"]["n"] == 2
@@ -284,3 +285,72 @@ def test_concurrency_matches_sequential_labels(items):
     rb = evaluate(b, "or-haiku-5.5", items, "test", None, limit=8, concurrency=4)
     assert [p["label"] for p in ra["predictions"]] == [p["label"] for p in rb["predictions"]]
     assert [p["id"] for p in ra["predictions"]] == [p["id"] for p in rb["predictions"]]
+
+
+# ---- max_tokens / reasoning / truncation / prompt versions ----
+
+def test_reasoning_and_max_tokens_from_config():
+    haiku = make_provider("or-haiku-5.5")
+    assert haiku.max_tokens >= 512
+    assert haiku.build_body({"text": "hi", "page_context": None})["reasoning"] == {"enabled": False}
+    oss = make_provider("or-gpt-oss-20b")
+    body = oss.build_body({"text": "hi", "page_context": None})
+    assert body["max_tokens"] >= 1024 and body["reasoning"]["effort"] in ("minimal", "low")
+    llama = make_provider("or-llama-3.1-8b")
+    assert "reasoning" not in llama.build_body({"text": "hi", "page_context": None})
+
+
+def test_truncated_output_is_an_error_not_a_prediction():
+    def transport(body, headers=None):
+        return {"choices": [{"finish_reason": "length", "message": {"content": '{"label": "spam", "reason": "Cut'}}],
+                "usage": {"prompt_tokens": 300, "completion_tokens": 512, "cost": 0.0001,
+                          "completion_tokens_details": {"reasoning_tokens": 480}}}
+
+    p = OpenRouterProvider("x/y", transport=transport).predict({"text": "t", "page_context": None})
+    assert p["error"].startswith("truncated:")
+    assert p["label"] == "ham"  # fail-open, but flagged as an error
+    assert p["reasoning_tokens"] == 480 and p["finish_reason"] == "length"
+    assert p["raw_output"].startswith('{"label"')
+
+
+def test_metrics_report_errors_separately():
+    from csb.metrics import classification
+    gold = [{"id": "a", "label": "spam", "category": "link_seo"}, {"id": "b", "label": "spam", "category": "link_seo"},
+            {"id": "c", "label": "ham", "category": None, "provenance": "civil_comments_cc0"}]
+    preds = [{"label": "spam", "category": "link_seo"}, {"label": "ham", "error": "truncated: x"}, {"label": "ham"}]
+    m = classification(gold, preds)
+    assert m["recall"] == 0.5  # errors as ham
+    assert m["n_errors"] == 1 and abs(m["error_rate"] - 1 / 3) < 1e-9
+    assert m["answered"]["recall"] == 1.0 and m["answered"]["n"] == 2
+    assert m["fpr_ham_real"] == {"n": 1, "fpr": 0.0}
+
+
+def test_prompt_versions_load_and_are_recorded(items, tmp_path):
+    from csb.prompt import available_prompts, system_prompt
+    vs = available_prompts()
+    assert vs[0] == "v1" and system_prompt("v1") == SYSTEM_PROMPT
+    for v in vs:
+        sp = system_prompt(v)
+        assert "untrusted" in sp.lower() and "{categories}" not in sp
+    seen = {}
+
+    def transport(body, headers=None):
+        seen["sys"] = body["messages"][0]["content"]
+        return _ok_body()
+
+    last = vs[-1]
+    prov = OpenRouterProvider("x/y", transport=transport, prompt_version=last)
+    rec = evaluate(prov, "or-x", items, "dev", None, limit=1, write_path=str(tmp_path / "r.json"))
+    assert seen["sys"] == system_prompt(last)
+    assert rec["prompt_version"] == last and rec["max_tokens"] == prov.max_tokens
+
+
+def test_resume_refuses_when_settings_changed(items, tmp_path):
+    path = str(tmp_path / "r.json")
+    first = [i["id"] for i in items if i["split"] == "test"][0]
+    json.dump({"model": "x/y", "prompt_version": "v1", "max_tokens": 200, "reasoning": None,
+               "predictions": [{"id": first, "label": "ham", "category": None, "reason": None, "error": None}]},
+              open(path, "w"))
+    prov = OpenRouterProvider("x/y", transport=lambda b, h=None: _ok_body())
+    rec = evaluate(prov, "or-x", items, "test", None, limit=2, resume=True, write_path=path)
+    assert rec["n_resumed"] == 0 and rec["n_completed"] == 2

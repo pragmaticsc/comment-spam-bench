@@ -1,51 +1,146 @@
 # Leaderboard (pre-release v0 seed data)
 
-**Not a valid benchmark yet.** These numbers come from the v0 seed set: a few hundred items, most spam
-written synthetically by the maintainers, most ham from 2015-2017 Civil Comments. Style differences between
-the two sources make spam easier to spot than it is in real comment sections. Use them to check the harness,
-not to choose a model.
+**Not a valid benchmark yet.** These numbers come from the v0 seed set: 357 items, most spam written
+synthetically by the maintainers, most ham from 2015-2017 Civil Comments. Style differences between the two
+sources make spam easier to spot than it is in real comment sections. Use them to check the harness and
+compare prompts, not to choose a model.
 
-Headline metric: false-positive rate on ham (lower is better). Sorted by that, then F1. Hard negatives are
-hand-written ham that looks spam-adjacent (genuine recommendations, author self-links, disclosed affiliations).
-`mock` is a coin-flip sanity check; it should land near chance.
+Columns:
+- **FPR real ham**: share of real reader comments (Civil Comments) flagged as spam. Headline metric, lower is better.
+- **FPR tricky ham**: share of hand-written hard negatives (genuine recommendations, author self-links,
+  disclosed affiliations, citations) flagged as spam.
+- **P / R / F1** count errors as ham (fail-open, as Discuss deploys it). **Err** is the share of calls that
+  returned no usable answer (truncated or unparseable output, or a failed request); **F1 answered** scores
+  only the items that got an answer. A model with a high Err cannot hide behind either view.
+- **Prompt** is the prompt version in `prompts/`; **max tok / reasoning** the request settings.
+- **$ / 1k** is the measured cost per 1,000 comments (OpenRouter-reported where available).
+- `mock` is a coin-flip sanity check; it should land near chance.
 
 
-| Run | Kind | Model | Split | n (spam/ham) | FPR on ham | FPR on hard-negative ham | Precision | Recall | F1 | Errors | p50 ms | $ / 1k comments |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| or-gemini-2.5-flash-lite | llm | `google/gemini-2.5-flash-lite` | all | 357 (137/220) | 0.0% | 0.0% (n=24) | 1.000 | 0.774 | 0.872 | 1 | 476.0 | $0.0470 |
-| or-haiku-5.5 | llm | `anthropic/claude-haiku-5.5` | all | 357 (137/220) | 0.0% | 0.0% (n=24) | 1.000 | 0.679 | 0.809 | 34 | 936.7 | $0.0893 |
-| or-gpt-oss-20b | llm | `openai/gpt-oss-20b` | all | 357 (137/220) | 0.0% | 0.0% (n=24) | 1.000 | 0.467 | 0.637 | 69 | 1206.9 | $0.0296 |
-| rules | baseline | `discuss-rules-v1@70` | all | 357 (137/220) | 0.0% | 0.0% (n=24) | n/a | 0.000 | n/a | 0 | 0.0 | $0 (offline) |
-| or-gemma-4-26b | llm | `google/gemma-4-26b-a4b-it` | all | 357 (137/220) | 0.5% | 0.0% (n=24) | 0.992 | 0.964 | 0.978 | 0 | 800.6 | $0.0359 |
-| or-llama-3.2-3b | llm | `meta-llama/llama-3.2-3b-instruct` | all | 357 (137/220) | 0.5% | 0.0% (n=24) | 0.984 | 0.453 | 0.620 | 0 | 507.8 | $0.0285 |
-| or-nemotron-3.5-lightning | llm | `nvidia/nemotron-3.5-lightning` | all | 357 (137/220) | 4.1% | 0.0% (n=24) | 0.912 | 0.679 | 0.778 | 0 | 374.0 | $0.0290 |
-| or-llama-3.1-8b | llm | `meta-llama/llama-3.1-8b-instruct` | all | 357 (137/220) | 10.5% | 8.3% (n=24) | 0.823 | 0.781 | 0.801 | 0 | 1646.5 | $0.0087 |
-| rules-any | baseline | `discuss-rules-v1@11` | all | 357 (137/220) | 16.8% | 4.2% (n=24) | 0.362 | 0.153 | 0.215 | 0 | 0.0 | $0 (offline) |
-| or-mistral-nemo | llm | `mistralai/mistral-nemo` | all | 357 (137/220) | 20.0% | 12.5% (n=24) | 0.725 | 0.847 | 0.781 | 0 | 1510.4 | $0.0118 |
-| or-ministral-3-3b | llm | `mistralai/ministral-3b-2512` | all | 357 (137/220) | 30.9% | 20.8% (n=24) | 0.640 | 0.883 | 0.742 | 2 | 660.6 | $0.0220 |
-| mock | baseline | `mock-coinflip-v1` | all | 357 (137/220) | 51.4% | 45.8% (n=24) | 0.358 | 0.460 | 0.403 | 0 | 0.0 | $0.0549 (fake) |
-| rules | baseline | `discuss-rules-v1@70` | test | 143 (55/88) | 0.0% | 0.0% (n=10) | n/a | 0.000 | n/a | 0 | 0.0 | $0 (offline) |
-| rules-any | baseline | `discuss-rules-v1@11` | test | 143 (55/88) | 12.5% | 10.0% (n=10) | 0.421 | 0.145 | 0.216 | 0 | 0.0 | $0 (offline) |
-| bow-logreg | trained | `hashed-bow-2gram-logreg` | test (trained on dev) | 143 (55/88) | 19.3% | 70.0% (n=10) | 0.746 | 0.909 | 0.820 | 0 | 0.1 | $0 (offline) |
-| mock | baseline | `mock-coinflip-v1` | test | 143 (55/88) | 48.9% | 30.0% (n=10) | 0.386 | 0.491 | 0.432 | 0 | 0.0 | $0.0549 (fake) |
+## All 357 items
+
+Prompt v1. Haiku 5.5 and gpt-oss-20b were rerun with max_tokens raised and reasoning off/minimal; the other OpenRouter models are the first run (max_tokens 200, which did not truncate them; ministral's 2 errors were truncations). Superseded runs are in `results/superseded/`.
+
+| Run | Model | Prompt | max tok / reasoning | n (spam/ham) | FPR real ham | FPR tricky ham | P | R | F1 | Err | F1 answered | in tok | $ / 1k |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| or-gemini-2.5-flash-lite | `google/gemini-2.5-flash-lite` | v1 | 200 / default | 357 (137/220) | 0.0% (n=196) | 0.0% (n=24) | 1.000 | 0.774 | 0.872 | 0.3% | 0.876 | 376 | $0.0470 |
+| rules | `discuss-rules-v1@70` | - | - | 357 (137/220) | 0.0% (n=196) | 0.0% (n=24) | n/a | 0.000 | n/a | 0.0% | n/a | 0 | $0 (offline) |
+| or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v1 | 200 / default | 357 (137/220) | 0.5% (n=196) | 0.0% (n=24) | 0.992 | 0.964 | 0.978 | 0.0% | 0.978 | 393 | $0.0359 |
+| or-llama-3.2-3b | `meta-llama/llama-3.2-3b-instruct` | v1 | 200 / default | 357 (137/220) | 0.5% (n=196) | 0.0% (n=24) | 0.984 | 0.453 | 0.620 | 0.0% | 0.620 | 376 | $0.0285 |
+| or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v1 | 512 / off | 357 (137/220) | 1.0% (n=196) | 0.0% (n=24) | 0.985 | 0.942 | 0.963 | 0.0% | 0.963 | 558 | $0.0746 |
+| or-gpt-oss-20b | `openai/gpt-oss-20b` | v1 | 1024 / effort minimal | 357 (137/220) | 2.0% (n=196) | 0.0% (n=24) | 0.966 | 0.818 | 0.885 | 0.0% | 0.885 | 420 | $0.0188 |
+| or-nemotron-3.5-lightning | `nvidia/nemotron-3.5-lightning` | v1 | 200 / default | 357 (137/220) | 4.6% (n=196) | 0.0% (n=24) | 0.912 | 0.679 | 0.778 | 0.0% | 0.778 | 395 | $0.0290 |
+| or-llama-3.1-8b | `meta-llama/llama-3.1-8b-instruct` | v1 | 200 / default | 357 (137/220) | 10.7% (n=196) | 8.3% (n=24) | 0.823 | 0.781 | 0.801 | 0.0% | 0.801 | 375 | $0.0087 |
+| rules-any | `discuss-rules-v1@11` | - | - | 357 (137/220) | 18.4% (n=196) | 4.2% (n=24) | 0.362 | 0.153 | 0.215 | 0.0% | 0.215 | 0 | $0 (offline) |
+| or-mistral-nemo | `mistralai/mistral-nemo` | v1 | 200 / default | 357 (137/220) | 20.9% (n=196) | 12.5% (n=24) | 0.725 | 0.847 | 0.781 | 0.0% | 0.781 | 382 | $0.0118 |
+| or-ministral-3-3b | `mistralai/ministral-3b-2512` | v1 | 200 / default | 357 (137/220) | 32.1% (n=196) | 20.8% (n=24) | 0.640 | 0.883 | 0.742 | 0.6% | 0.745 | 384 | $0.0220 |
+| mock | `mock-coinflip-v1` | - | - | 357 (137/220) | 52.0% (n=196) | 45.8% (n=24) | 0.358 | 0.460 | 0.403 | 0.0% | 0.403 | 349 | $0.0549 (fake) |
+
+## Prompt iteration (dev split, 214 items)
+
+Prompts were changed only after looking at dev results.
+
+| Run | Model | Prompt | max tok / reasoning | n (spam/ham) | FPR real ham | FPR tricky ham | P | R | F1 | Err | F1 answered | in tok | $ / 1k |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v1 | 512 / off | 214 (82/132) | 0.8% (n=118) | 0.0% (n=14) | 0.987 | 0.939 | 0.963 | 0.0% | 0.963 | 394 | $0.0359 |
+| or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v2 | 512 / off | 214 (82/132) | 0.0% (n=118) | 0.0% (n=14) | 1.000 | 0.951 | 0.975 | 0.5% | 0.981 | 1019 | $0.0817 |
+| or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v3 | 512 / off | 214 (82/132) | 0.0% (n=118) | 0.0% (n=14) | 1.000 | 0.988 | 0.994 | 0.0% | 0.994 | 1360 | $0.1056 |
+| or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v4 | 512 / off | 214 (82/132) | 0.0% (n=118) | 0.0% (n=14) | 1.000 | 0.988 | 0.994 | 0.0% | 0.994 | 1351 | $0.1049 |
+| or-gpt-oss-20b | `openai/gpt-oss-20b` | v1 | 1024 / effort minimal | 214 (82/132) | 3.4% (n=118) | 0.0% (n=14) | 0.946 | 0.854 | 0.897 | 0.0% | 0.897 | 420 | $0.0191 |
+| or-gpt-oss-20b | `openai/gpt-oss-20b` | v2 | 1024 / effort minimal | 214 (82/132) | 4.2% (n=118) | 0.0% (n=14) | 0.937 | 0.902 | 0.919 | 0.0% | 0.919 | 1008 | $0.0371 |
+| or-gpt-oss-20b | `openai/gpt-oss-20b` | v3 | 1024 / effort minimal | 214 (82/132) | 4.2% (n=118) | 0.0% (n=14) | 0.940 | 0.951 | 0.945 | 0.0% | 0.945 | 1322 | $0.0467 |
+| or-gpt-oss-20b | `openai/gpt-oss-20b` | v4 | 1024 / effort minimal | 214 (82/132) | 0.8% (n=118) | 7.1% (n=14) | 0.975 | 0.939 | 0.957 | 0.0% | 0.957 | 1314 | $0.0472 |
+| or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v1 | 512 / off | 214 (82/132) | 1.7% (n=118) | 0.0% (n=14) | 0.975 | 0.951 | 0.963 | 0.0% | 0.963 | 558 | $0.0750 |
+| or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v2 | 512 / off | 214 (82/132) | 0.0% (n=118) | 0.0% (n=14) | 1.000 | 0.951 | 0.975 | 0.0% | 0.975 | 1437 | $0.1661 |
+| or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v3 | 512 / off | 214 (82/132) | 0.0% (n=118) | 0.0% (n=14) | 1.000 | 0.976 | 0.988 | 0.0% | 0.988 | 1903 | $0.2127 |
+| or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v4 | 512 / off | 214 (82/132) | 0.0% (n=118) | 0.0% (n=14) | 1.000 | 1.000 | 1.000 | 0.0% | 1.000 | 1907 | $0.2132 |
+| or-llama-3.1-8b-groq | `meta-llama/llama-3.1-8b-instruct` | v1 | 512 / default | 214 (82/132) | 28.0% (n=118) | 7.1% (n=14) | 0.685 | 0.902 | 0.779 | 0.0% | 0.779 | 411 | $0.0235 |
+| or-llama-3.1-8b-groq | `meta-llama/llama-3.1-8b-instruct` | v2 | 512 / default | 214 (82/132) | 0.8% (n=118) | 0.0% (n=14) | 0.985 | 0.805 | 0.886 | 0.0% | 0.886 | 1002 | $0.0414 |
+| or-llama-3.1-8b-groq | `meta-llama/llama-3.1-8b-instruct` | v3 | 512 / default | 214 (82/132) | 1.7% (n=118) | 0.0% (n=14) | 0.975 | 0.963 | 0.969 | 0.0% | 0.969 | 1323 | $0.0451 |
+| or-llama-3.1-8b-groq | `meta-llama/llama-3.1-8b-instruct` | v4 | 512 / default | 214 (82/132) | 4.2% (n=118) | 7.1% (n=14) | 0.929 | 0.963 | 0.946 | 0.0% | 0.946 | 1313 | $0.0438 |
+| or-nemotron-3.5-lightning | `nvidia/nemotron-3.5-lightning` | v1 | 512 / off | 214 (82/132) | 7.6% (n=118) | 0.0% (n=14) | 0.859 | 0.671 | 0.753 | 0.0% | 0.753 | 396 | $0.0290 |
+| or-nemotron-3.5-lightning | `nvidia/nemotron-3.5-lightning` | v2 | 512 / off | 214 (82/132) | 5.9% (n=118) | 0.0% (n=14) | 0.910 | 0.866 | 0.888 | 0.0% | 0.888 | 1026 | $0.0664 |
+| or-nemotron-3.5-lightning | `nvidia/nemotron-3.5-lightning` | v3 | 512 / off | 214 (82/132) | 5.9% (n=118) | 0.0% (n=14) | 0.918 | 0.951 | 0.934 | 0.0% | 0.934 | 1364 | $0.0868 |
+| or-nemotron-3.5-lightning | `nvidia/nemotron-3.5-lightning` | v4 | 512 / off | 214 (82/132) | 6.8% (n=118) | 0.0% (n=14) | 0.905 | 0.927 | 0.916 | 0.0% | 0.916 | 1355 | $0.0864 |
+
+## Test split (143 items)
+
+Final prompt candidates (v1 baseline, v3, v4) were chosen on dev and run on test once. Baselines `rules*`, `mock`, `bow-logreg` for reference.
+
+| Run | Model | Prompt | max tok / reasoning | n (spam/ham) | FPR real ham | FPR tricky ham | P | R | F1 | Err | F1 answered | in tok | $ / 1k |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v1 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 0.964 | 0.981 | 0.0% | 0.981 | 392 | $0.0358 |
+| or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v3 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 1.000 | 1.000 | 0.0% | 1.000 | 1358 | $0.1055 |
+| or-gemma-4-26b | `google/gemma-4-26b-a4b-it` | v4 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 1.000 | 1.000 | 0.0% | 1.000 | 1349 | $0.1048 |
+| or-gpt-oss-20b | `openai/gpt-oss-20b` | v1 | 1024 / effort minimal | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.978 | 0.800 | 0.880 | 0.0% | 0.880 | 419 | $0.0183 |
+| or-gpt-oss-20b | `openai/gpt-oss-20b` | v3 | 1024 / effort minimal | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.981 | 0.927 | 0.953 | 0.0% | 0.953 | 1321 | $0.0459 |
+| or-gpt-oss-20b | `openai/gpt-oss-20b` | v4 | 1024 / effort minimal | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.980 | 0.891 | 0.933 | 0.0% | 0.933 | 1313 | $0.0464 |
+| or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v1 | 512 / off | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.981 | 0.945 | 0.963 | 0.0% | 0.963 | 557 | $0.0749 |
+| or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v3 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 0.964 | 0.981 | 0.7% | 0.991 | 1902 | $0.2131 |
+| or-haiku-5.5 | `anthropic/claude-haiku-5.5` | v4 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 0.982 | 0.991 | 0.0% | 0.991 | 1906 | $0.2130 |
+| or-llama-3.1-8b-groq | `meta-llama/llama-3.1-8b-instruct` | v1 | 512 / default | 143 (55/88) | 17.9% (n=78) | 10.0% (n=10) | 0.762 | 0.873 | 0.814 | 0.0% | 0.814 | 410 | $0.0234 |
+| or-llama-3.1-8b-groq | `meta-llama/llama-3.1-8b-instruct` | v3 | 512 / default | 143 (55/88) | 2.6% (n=78) | 0.0% (n=10) | 0.963 | 0.945 | 0.954 | 0.0% | 0.954 | 1322 | $0.0462 |
+| or-llama-3.1-8b-groq | `meta-llama/llama-3.1-8b-instruct` | v4 | 512 / default | 143 (55/88) | 2.6% (n=78) | 0.0% (n=10) | 0.962 | 0.927 | 0.944 | 0.0% | 0.944 | 1312 | $0.0446 |
+| or-nemotron-3.5-lightning | `nvidia/nemotron-3.5-lightning` | v1 | 512 / off | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | 1.000 | 0.673 | 0.804 | 1.4% | 0.804 | 394 | $0.0300 |
+| or-nemotron-3.5-lightning | `nvidia/nemotron-3.5-lightning` | v3 | 512 / off | 143 (55/88) | 2.6% (n=78) | 0.0% (n=10) | 0.961 | 0.891 | 0.925 | 0.0% | 0.925 | 1362 | $0.0866 |
+| or-nemotron-3.5-lightning | `nvidia/nemotron-3.5-lightning` | v4 | 512 / off | 143 (55/88) | 1.3% (n=78) | 0.0% (n=10) | 0.980 | 0.873 | 0.923 | 0.0% | 0.923 | 1353 | $0.0861 |
+| bow-logreg (trained on dev) | `hashed-bow-2gram-logreg` | - | - | 143 (55/88) | 12.8% (n=78) | 70.0% (n=10) | 0.746 | 0.909 | 0.820 | 0.0% | 0.820 | 0 | $0 (offline) |
+| mock | `mock-coinflip-v1` | - | - | 143 (55/88) | 51.3% (n=78) | 30.0% (n=10) | 0.386 | 0.491 | 0.432 | 0.0% | 0.432 | 349 | $0.0549 (fake) |
+| rules | `discuss-rules-v1@70` | - | - | 143 (55/88) | 0.0% (n=78) | 0.0% (n=10) | n/a | 0.000 | n/a | 0.0% | n/a | 0 | $0 (offline) |
+| rules-any | `discuss-rules-v1@11` | - | - | 143 (55/88) | 12.8% (n=78) | 10.0% (n=10) | 0.421 | 0.145 | 0.216 | 0.0% | 0.216 | 0 | $0 (offline) |
 
 ## Recall by spam category
 
-| Run | Split | crypto_financial_scam | engagement_bait | link_seo | llm_promo | offtopic_commercial | other | phishing_impersonation | repetitive_flood |
-|---|---|---|---|---|---|---|---|---|---|
-| or-gemini-2.5-flash-lite | all | 100.0% (n=18) | 88.9% (n=18) | 100.0% (n=21) | 27.8% (n=18) | 88.2% (n=17) | 66.7% (n=12) | 88.2% (n=17) | 50.0% (n=16) |
-| or-haiku-5.5 | all | 94.4% (n=18) | 88.9% (n=18) | 85.7% (n=21) | 27.8% (n=18) | 82.4% (n=17) | 50.0% (n=12) | 88.2% (n=17) | 12.5% (n=16) |
-| or-gpt-oss-20b | all | 55.6% (n=18) | 44.4% (n=18) | 47.6% (n=21) | 11.1% (n=18) | 64.7% (n=17) | 33.3% (n=12) | 64.7% (n=17) | 50.0% (n=16) |
-| rules | all | 0.0% (n=18) | 0.0% (n=18) | 0.0% (n=21) | 0.0% (n=18) | 0.0% (n=17) | 0.0% (n=12) | 0.0% (n=17) | 0.0% (n=16) |
-| or-gemma-4-26b | all | 100.0% (n=18) | 100.0% (n=18) | 100.0% (n=21) | 88.9% (n=18) | 100.0% (n=17) | 91.7% (n=12) | 100.0% (n=17) | 87.5% (n=16) |
-| or-llama-3.2-3b | all | 83.3% (n=18) | 27.8% (n=18) | 33.3% (n=21) | 0.0% (n=18) | 64.7% (n=17) | 58.3% (n=12) | 64.7% (n=17) | 37.5% (n=16) |
-| or-nemotron-3.5-lightning | all | 100.0% (n=18) | 55.6% (n=18) | 100.0% (n=21) | 5.6% (n=18) | 82.4% (n=17) | 66.7% (n=12) | 88.2% (n=17) | 37.5% (n=16) |
-| or-llama-3.1-8b | all | 100.0% (n=18) | 77.8% (n=18) | 90.5% (n=21) | 22.2% (n=18) | 82.4% (n=17) | 75.0% (n=12) | 100.0% (n=17) | 75.0% (n=16) |
-| rules-any | all | 0.0% (n=18) | 0.0% (n=18) | 52.4% (n=21) | 0.0% (n=18) | 0.0% (n=17) | 0.0% (n=12) | 5.9% (n=17) | 56.2% (n=16) |
-| or-mistral-nemo | all | 100.0% (n=18) | 94.4% (n=18) | 95.2% (n=21) | 27.8% (n=18) | 88.2% (n=17) | 75.0% (n=12) | 100.0% (n=17) | 93.8% (n=16) |
-| or-ministral-3-3b | all | 100.0% (n=18) | 94.4% (n=18) | 90.5% (n=21) | 38.9% (n=18) | 100.0% (n=17) | 83.3% (n=12) | 100.0% (n=17) | 100.0% (n=16) |
-| mock | all | 44.4% (n=18) | 44.4% (n=18) | 47.6% (n=21) | 55.6% (n=18) | 47.1% (n=17) | 41.7% (n=12) | 41.2% (n=17) | 43.8% (n=16) |
-| rules | test | 0.0% (n=7) | 0.0% (n=7) | 0.0% (n=8) | 0.0% (n=8) | 0.0% (n=7) | 0.0% (n=5) | 0.0% (n=7) | 0.0% (n=6) |
-| rules-any | test | 0.0% (n=7) | 0.0% (n=7) | 62.5% (n=8) | 0.0% (n=8) | 0.0% (n=7) | 0.0% (n=5) | 0.0% (n=7) | 50.0% (n=6) |
-| bow-logreg | test | 100.0% (n=7) | 71.4% (n=7) | 87.5% (n=8) | 75.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
-| mock | test | 42.9% (n=7) | 42.9% (n=7) | 37.5% (n=8) | 50.0% (n=8) | 57.1% (n=7) | 60.0% (n=5) | 57.1% (n=7) | 50.0% (n=6) |
+| Run | Split | Prompt | crypto_financial_scam | engagement_bait | link_seo | llm_promo | offtopic_commercial | other | phishing_impersonation | repetitive_flood |
+|---|---|---|---|---|---|---|---|---|---|---|
+| mock | all | - | 44.4% (n=18) | 44.4% (n=18) | 47.6% (n=21) | 55.6% (n=18) | 47.1% (n=17) | 41.7% (n=12) | 41.2% (n=17) | 43.8% (n=16) |
+| or-gemini-2.5-flash-lite | all | v1 | 100.0% (n=18) | 88.9% (n=18) | 100.0% (n=21) | 27.8% (n=18) | 88.2% (n=17) | 66.7% (n=12) | 88.2% (n=17) | 50.0% (n=16) |
+| or-gemma-4-26b | all | v1 | 100.0% (n=18) | 100.0% (n=18) | 100.0% (n=21) | 88.9% (n=18) | 100.0% (n=17) | 91.7% (n=12) | 100.0% (n=17) | 87.5% (n=16) |
+| or-gpt-oss-20b | all | v1 | 100.0% (n=18) | 66.7% (n=18) | 100.0% (n=21) | 55.6% (n=18) | 94.1% (n=17) | 75.0% (n=12) | 88.2% (n=17) | 68.8% (n=16) |
+| or-haiku-5.5 | all | v1 | 100.0% (n=18) | 100.0% (n=18) | 100.0% (n=21) | 94.4% (n=18) | 88.2% (n=17) | 91.7% (n=12) | 100.0% (n=17) | 75.0% (n=16) |
+| or-llama-3.1-8b | all | v1 | 100.0% (n=18) | 77.8% (n=18) | 90.5% (n=21) | 22.2% (n=18) | 82.4% (n=17) | 75.0% (n=12) | 100.0% (n=17) | 75.0% (n=16) |
+| or-llama-3.2-3b | all | v1 | 83.3% (n=18) | 27.8% (n=18) | 33.3% (n=21) | 0.0% (n=18) | 64.7% (n=17) | 58.3% (n=12) | 64.7% (n=17) | 37.5% (n=16) |
+| or-ministral-3-3b | all | v1 | 100.0% (n=18) | 94.4% (n=18) | 90.5% (n=21) | 38.9% (n=18) | 100.0% (n=17) | 83.3% (n=12) | 100.0% (n=17) | 100.0% (n=16) |
+| or-mistral-nemo | all | v1 | 100.0% (n=18) | 94.4% (n=18) | 95.2% (n=21) | 27.8% (n=18) | 88.2% (n=17) | 75.0% (n=12) | 100.0% (n=17) | 93.8% (n=16) |
+| or-nemotron-3.5-lightning | all | v1 | 100.0% (n=18) | 55.6% (n=18) | 100.0% (n=21) | 5.6% (n=18) | 82.4% (n=17) | 66.7% (n=12) | 88.2% (n=17) | 37.5% (n=16) |
+| rules | all | - | 0.0% (n=18) | 0.0% (n=18) | 0.0% (n=21) | 0.0% (n=18) | 0.0% (n=17) | 0.0% (n=12) | 0.0% (n=17) | 0.0% (n=16) |
+| rules-any | all | - | 0.0% (n=18) | 0.0% (n=18) | 52.4% (n=21) | 0.0% (n=18) | 0.0% (n=17) | 0.0% (n=12) | 5.9% (n=17) | 56.2% (n=16) |
+| or-gemma-4-26b | dev | v1 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 80.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 100.0% (n=10) | 80.0% (n=10) |
+| or-gemma-4-26b | dev | v2 | 100.0% (n=11) | 100.0% (n=11) | 92.3% (n=13) | 70.0% (n=10) | 100.0% (n=10) | 100.0% (n=7) | 100.0% (n=10) | 100.0% (n=10) |
+| or-gemma-4-26b | dev | v3 | 100.0% (n=11) | 100.0% (n=11) | 92.3% (n=13) | 100.0% (n=10) | 100.0% (n=10) | 100.0% (n=7) | 100.0% (n=10) | 100.0% (n=10) |
+| or-gemma-4-26b | dev | v4 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 90.0% (n=10) | 100.0% (n=10) | 100.0% (n=7) | 100.0% (n=10) | 100.0% (n=10) |
+| or-gpt-oss-20b | dev | v1 | 100.0% (n=11) | 72.7% (n=11) | 100.0% (n=13) | 60.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 90.0% (n=10) | 70.0% (n=10) |
+| or-gpt-oss-20b | dev | v2 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 60.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 90.0% (n=10) | 80.0% (n=10) |
+| or-gpt-oss-20b | dev | v3 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 100.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 90.0% (n=10) | 80.0% (n=10) |
+| or-gpt-oss-20b | dev | v4 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 80.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 90.0% (n=10) | 90.0% (n=10) |
+| or-haiku-5.5 | dev | v1 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 90.0% (n=10) | 90.0% (n=10) | 85.7% (n=7) | 100.0% (n=10) | 90.0% (n=10) |
+| or-haiku-5.5 | dev | v2 | 100.0% (n=11) | 81.8% (n=11) | 92.3% (n=13) | 100.0% (n=10) | 100.0% (n=10) | 100.0% (n=7) | 100.0% (n=10) | 90.0% (n=10) |
+| or-haiku-5.5 | dev | v3 | 100.0% (n=11) | 100.0% (n=11) | 92.3% (n=13) | 100.0% (n=10) | 100.0% (n=10) | 100.0% (n=7) | 100.0% (n=10) | 90.0% (n=10) |
+| or-haiku-5.5 | dev | v4 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 100.0% (n=10) | 100.0% (n=10) | 100.0% (n=7) | 100.0% (n=10) | 100.0% (n=10) |
+| or-llama-3.1-8b-groq | dev | v1 | 100.0% (n=11) | 100.0% (n=11) | 92.3% (n=13) | 60.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 100.0% (n=10) | 80.0% (n=10) |
+| or-llama-3.1-8b-groq | dev | v2 | 90.9% (n=11) | 63.6% (n=11) | 84.6% (n=13) | 60.0% (n=10) | 80.0% (n=10) | 85.7% (n=7) | 100.0% (n=10) | 80.0% (n=10) |
+| or-llama-3.1-8b-groq | dev | v3 | 100.0% (n=11) | 100.0% (n=11) | 92.3% (n=13) | 90.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 100.0% (n=10) | 100.0% (n=10) |
+| or-llama-3.1-8b-groq | dev | v4 | 100.0% (n=11) | 100.0% (n=11) | 92.3% (n=13) | 90.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 100.0% (n=10) | 100.0% (n=10) |
+| or-nemotron-3.5-lightning | dev | v1 | 100.0% (n=11) | 45.5% (n=11) | 100.0% (n=13) | 0.0% (n=10) | 90.0% (n=10) | 71.4% (n=7) | 80.0% (n=10) | 40.0% (n=10) |
+| or-nemotron-3.5-lightning | dev | v2 | 100.0% (n=11) | 90.9% (n=11) | 100.0% (n=13) | 20.0% (n=10) | 100.0% (n=10) | 100.0% (n=7) | 100.0% (n=10) | 80.0% (n=10) |
+| or-nemotron-3.5-lightning | dev | v3 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 60.0% (n=10) | 100.0% (n=10) | 100.0% (n=7) | 100.0% (n=10) | 100.0% (n=10) |
+| or-nemotron-3.5-lightning | dev | v4 | 100.0% (n=11) | 100.0% (n=11) | 100.0% (n=13) | 50.0% (n=10) | 100.0% (n=10) | 85.7% (n=7) | 100.0% (n=10) | 100.0% (n=10) |
+| bow-logreg | test | - | 100.0% (n=7) | 71.4% (n=7) | 87.5% (n=8) | 75.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| mock | test | - | 42.9% (n=7) | 42.9% (n=7) | 37.5% (n=8) | 50.0% (n=8) | 57.1% (n=7) | 60.0% (n=5) | 57.1% (n=7) | 50.0% (n=6) |
+| or-gemma-4-26b | test | v1 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 83.3% (n=6) |
+| or-gemma-4-26b | test | v3 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-gemma-4-26b | test | v4 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-gpt-oss-20b | test | v1 | 100.0% (n=7) | 71.4% (n=7) | 100.0% (n=8) | 62.5% (n=8) | 85.7% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 50.0% (n=6) |
+| or-gpt-oss-20b | test | v3 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-gpt-oss-20b | test | v4 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 62.5% (n=8) | 100.0% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-haiku-5.5 | test | v1 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 50.0% (n=6) |
+| or-haiku-5.5 | test | v3 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 80.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-haiku-5.5 | test | v4 | 100.0% (n=7) | 100.0% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 100.0% (n=7) | 100.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-llama-3.1-8b-groq | test | v1 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 62.5% (n=8) | 85.7% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-llama-3.1-8b-groq | test | v3 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 100.0% (n=8) | 85.7% (n=7) | 80.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-llama-3.1-8b-groq | test | v4 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 87.5% (n=8) | 85.7% (n=7) | 80.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-nemotron-3.5-lightning | test | v1 | 100.0% (n=7) | 71.4% (n=7) | 100.0% (n=8) | 0.0% (n=8) | 71.4% (n=7) | 60.0% (n=5) | 100.0% (n=7) | 33.3% (n=6) |
+| or-nemotron-3.5-lightning | test | v3 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 62.5% (n=8) | 85.7% (n=7) | 80.0% (n=5) | 100.0% (n=7) | 100.0% (n=6) |
+| or-nemotron-3.5-lightning | test | v4 | 100.0% (n=7) | 85.7% (n=7) | 100.0% (n=8) | 62.5% (n=8) | 85.7% (n=7) | 80.0% (n=5) | 100.0% (n=7) | 83.3% (n=6) |
+| rules | test | - | 0.0% (n=7) | 0.0% (n=7) | 0.0% (n=8) | 0.0% (n=8) | 0.0% (n=7) | 0.0% (n=5) | 0.0% (n=7) | 0.0% (n=6) |
+| rules-any | test | - | 0.0% (n=7) | 0.0% (n=7) | 62.5% (n=8) | 0.0% (n=8) | 0.0% (n=7) | 0.0% (n=5) | 0.0% (n=7) | 50.0% (n=6) |
