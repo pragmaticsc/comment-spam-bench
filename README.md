@@ -98,16 +98,43 @@ Results go to `results/<run>__<split>.json` (metrics plus every prediction) and 
 | `fireworks-nemotron-3.5-lightning` | Fireworks Nemotron 3.5 Lightning (model id unverified) | `FIREWORKS_API_KEY` |
 | `groq-gpt-oss-20b` | Groq `openai/gpt-oss-20b` | `GROQ_API_KEY` |
 | `mistral-ministral-3-3b` | Mistral Ministral 3 3B (model id unverified) | `MISTRAL_API_KEY` |
+| `or-*` (suite `openrouter`) | Same models via OpenRouter Chat Completions; see below | `OPENROUTER_API_KEY` |
 
 Paid providers only run with `--allow-paid`, and only read keys from the environment. Try `--limit 20`
 first. Every LLM gets the same prompt (`csb/prompt.py`): the comment is passed as a JSON string and the
 system prompt tells the model to treat it as untrusted data. If a call fails or returns unparseable output,
 the item is counted as an error and scored as ham (fail-open, the way Discuss falls back), so error rates
-show up in both the error column and recall. None of the paid providers have been run yet; the request
-code is tested against fake responses only.
+show up in both the error column and recall. Direct-provider ids (`haiku-5.5`, `workers-*`, and so on) have
+not been run yet; the request code is tested against fake responses only.
 
-Cost per 1,000 comments = mean tokens per comment x prices in `config/prices.json` (each price has a source
-URL and the date it was checked).
+Cost per 1,000 comments = mean tokens per comment × prices in `config/prices.json` (each price has a source
+URL and the date it was checked). OpenRouter runs prefer `usage.cost` from the API response when present.
+
+### OpenRouter suite
+
+One key, many models. Config and pinned-provider prices: `config/openrouter_models.json` (checked
+2026-11-11 against OpenRouter's public models and endpoints APIs). Each slug is pinned to one provider
+with `allow_fallbacks: false` so a later rerun does not silently change hosts or precision.
+
+```sh
+export OPENROUTER_API_KEY=...   # never commit this
+# Smoke a couple of models on 20 items first:
+python -m csb.run --provider or-haiku-5.5 --provider or-llama-3.1-8b \
+    --allow-paid --split all --limit 20 --max-spend 2
+# Full 357-item run of the suite, hard cap $2:
+python -m csb.run --suite openrouter --allow-paid --split all --max-spend 2
+```
+
+`--allow-paid` is required. `--max-spend` defaults to 2 (USD) and aborts the whole invocation when the
+estimated cumulative cost would exceed it; pass `--max-spend 0` to disable the cap. `--concurrency` defaults
+to 4 in-flight requests. 429s are retried with exponential backoff (honouring `Retry-After`). Already-scored
+items in `results/<run>__<split>.json` are skipped, so a stopped run can be continued; pass `--no-resume`
+to start over. Optional attribution headers (`HTTP-Referer`, `X-Title`, `X-OpenRouter-Title`) are sent so
+the project can appear on OpenRouter's app list.
+
+Run ids: `or-haiku-5.5`, `or-gemma-4-26b`, `or-llama-3.1-8b`, `or-llama-3.2-3b`, `or-gpt-oss-20b`,
+`or-ministral-3-3b`, `or-nemotron-3.5-lightning`, `or-gemini-2.5-flash-lite`, plus `or-mistral-nemo` as an
+extra cheap ~12B comparison. All of the originally requested models were on OpenRouter on 2026-11-11.
 
 ## Current results (seed set, harness check only)
 
@@ -131,7 +158,7 @@ Read with the caveats above. Two things are still worth knowing:
 
 ```
 csb/               harness: schema/validator, rules port, prompt, providers, metrics, CLI, leaderboard
-config/            models.json (run ids -> provider, model, env vars), prices.json (dated, sourced)
+config/            models.json, prices.json, openrouter_models.json (OpenRouter slugs, pins, dated prices)
 data/src/          inputs: Civil Comments sample (with toxicity scores), synthetic items
 data/v0/seed.jsonl built dataset
 schema/            JSON Schema for one item

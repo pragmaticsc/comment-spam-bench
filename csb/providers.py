@@ -25,9 +25,20 @@ from .schema import CATEGORIES
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def load_openrouter_config() -> dict:
+    with open(os.path.join(ROOT, "config", "openrouter_models.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
 def load_models() -> dict:
     with open(os.path.join(ROOT, "config", "models.json"), encoding="utf-8") as f:
-        return json.load(f)["models"]
+        models = json.load(f)["models"]
+    models.update(load_openrouter_config()["models"])
+    return models
+
+
+def openrouter_suite_ids() -> list[str]:
+    return list(load_openrouter_config()["models"])
 
 
 class MissingKey(RuntimeError):
@@ -41,11 +52,64 @@ def _env(name: str) -> str:
     return v
 
 
-def _post_json(url: str, headers: dict, body: dict, timeout: float = 60.0) -> dict:
+def _post_json(url: str, headers: dict, body: dict, timeout: float = 60.0, urlopen=None) -> dict:
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"content-type": "application/json", **headers})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed https URLs)
+    opener = urlopen or urllib.request.urlopen
+    with opener(req, timeout=timeout) as resp:  # noqa: S310 (fixed https URLs)
         return json.loads(resp.read().decode())
+
+
+class FatalProviderError(RuntimeError):
+    """Stop a paid run: auth failure, out of credits, or a missing model."""
+
+
+def _retry_after_seconds(headers, default: float) -> float:
+    raw = None
+    if headers is not None:
+        raw = headers.get("Retry-After") or headers.get("retry-after")
+    if raw:
+        try:
+            return max(0.0, float(raw))
+        except ValueError:
+            pass
+    return default
+
+
+def _post_json_retry(url: str, headers: dict, body: dict, timeout: float = 60.0,
+                     retries: int = 6, sleep=time.sleep, urlopen=None) -> dict:
+    """POST JSON with exponential backoff on 429/5xx and transient network errors."""
+    opener = urlopen or urllib.request.urlopen
+    delay = 1.0
+    last: Exception | None = None
+    for attempt in range(retries + 1):
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                     headers={"content-type": "application/json", **headers})
+        try:
+            with opener(req, timeout=timeout) as resp:  # noqa: S310 (fixed https URLs)
+                return json.loads(resp.read().decode())
+        except urllib.error.HTTPError as ex:
+            last = ex
+            detail = ""
+            try:
+                detail = ex.read().decode()[:300]
+            except Exception:
+                pass
+            if ex.code in (401, 402, 403, 404):
+                raise FatalProviderError(f"HTTP {ex.code}: {detail or ex.reason}") from ex
+            if ex.code in (429, 502, 503, 529) and attempt < retries:
+                sleep(_retry_after_seconds(ex.headers, delay))
+                delay = min(delay * 2, 60.0)
+                continue
+            raise
+        except (TimeoutError, urllib.error.URLError) as ex:
+            last = ex
+            if attempt < retries:
+                sleep(delay)
+                delay = min(delay * 2, 60.0)
+                continue
+            raise
+    raise last  # pragma: no cover
 
 
 class Provider:
@@ -61,9 +125,33 @@ class Provider:
         raise NotImplementedError
 
 
-def _blank(label="ham", category=None, reason=None, error=None, inp=0, out=0, ms=0.0) -> dict:
+def _blank(label="ham", category=None, reason=None, error=None, inp=0, out=0, ms=0.0,
+           cost_usd=None, cost_source=None) -> dict:
     return {"label": label, "category": category, "reason": reason, "input_tokens": inp,
-            "output_tokens": out, "latency_ms": ms, "error": error}
+            "output_tokens": out, "latency_ms": ms, "error": error,
+            "cost_usd": cost_usd, "cost_source": cost_source}
+
+
+def cost_from_price(inp: int, out: int, price: dict | None) -> float | None:
+    if not price:
+        return None
+    return (inp * price["input"] + out * price["output"]) / 1e6
+
+
+def attach_cost(rec: dict, reported, price: dict | None) -> dict:
+    """Prefer a provider-reported USD cost; otherwise compute from config prices."""
+    if reported is not None:
+        try:
+            rec["cost_usd"] = float(reported)
+            rec["cost_source"] = "openrouter_usage"
+            return rec
+        except (TypeError, ValueError):
+            pass
+    computed = cost_from_price(rec.get("input_tokens", 0), rec.get("output_tokens", 0), price)
+    if computed is not None:
+        rec["cost_usd"] = computed
+        rec["cost_source"] = "config_price"
+    return rec
 
 
 # ---------------- offline baselines ----------------
@@ -206,18 +294,23 @@ class LLMProvider(Provider):
     def predict(self, item):
         t0 = time.perf_counter()
         try:
-            raw, inp, out = self.request(item)
+            result = self.request(item)
+            raw, inp, out = result[0], result[1], result[2]
+            reported_cost = result[3] if len(result) > 3 else None
         except MissingKey:
+            raise
+        except FatalProviderError:
             raise
         except Exception as ex:
             return _blank(error=f"request_failed: {type(ex).__name__}", ms=(time.perf_counter() - t0) * 1000)
         ms = (time.perf_counter() - t0) * 1000
+        price = getattr(self, "price", None)
         try:
             p = parse_output(raw)
         except ParseError as ex:
             # Fail open (ham), like Discuss falls back rather than blocking a post. Counted as an error.
-            return _blank(error=f"parse_error: {ex}", inp=inp, out=out, ms=ms)
-        return _blank(p["label"], p["category"], p["reason"], inp=inp, out=out, ms=ms)
+            return attach_cost(_blank(error=f"parse_error: {ex}", inp=inp, out=out, ms=ms), reported_cost, price)
+        return attach_cost(_blank(p["label"], p["category"], p["reason"], inp=inp, out=out, ms=ms), reported_cost, price)
 
 
 class AnthropicProvider(LLMProvider):
@@ -286,12 +379,108 @@ class MistralProvider(OpenAICompatProvider):
         return "https://api.mistral.ai/v1/chat/completions"
 
 
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_REFERER = "https://github.com/pragmaticsc/comment-spam-bench"
+OPENROUTER_TITLE = "comment-spam-bench"
+
+
+class OpenRouterProvider(LLMProvider):
+    """OpenRouter Chat Completions. One API key, many models. Keys from OPENROUTER_API_KEY only."""
+    name = "openrouter"
+    key_env = "OPENROUTER_API_KEY"
+
+    def __init__(self, model: str, pinned_provider: str | None = None, allow_fallbacks: bool = False,
+                 response_format: str | None = "json_object", extra_body: dict | None = None,
+                 price: dict | None = None, transport: Callable | None = None,
+                 sleep=time.sleep, urlopen=None):
+        super().__init__(model, transport=transport)
+        self.pinned_provider = pinned_provider
+        self.allow_fallbacks = allow_fallbacks
+        self.response_format = response_format
+        self.extra_body = dict(extra_body or {})
+        self.price = price
+        self.sleep = sleep
+        self.urlopen = urlopen
+
+    def headers(self, require_key: bool = True) -> dict:
+        if require_key:
+            token = _env(self.key_env)
+        else:
+            token = os.environ.get(self.key_env, "").strip() or "test-key"
+        return {
+            "authorization": f"Bearer {token}",
+            "HTTP-Referer": OPENROUTER_REFERER,
+            "Referer": OPENROUTER_REFERER,
+            "X-Title": OPENROUTER_TITLE,
+            "X-OpenRouter-Title": OPENROUTER_TITLE,
+        }
+
+    def build_body(self, item: dict) -> dict:
+        body = {
+            "model": self.model,
+            "max_tokens": self.max_tokens,
+            "temperature": 0,
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_message(item["text"], item.get("page_context"))},
+            ],
+            "provider": {"allow_fallbacks": self.allow_fallbacks},
+        }
+        if self.pinned_provider:
+            body["provider"]["order"] = [self.pinned_provider]
+        if self.response_format == "json_schema":
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "comment_spam_label",
+                    "strict": True,
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "label": {"type": "string", "enum": ["spam", "ham"]},
+                            "category": {"type": ["string", "null"], "enum": list(CATEGORIES) + [None]},
+                            "reason": {"type": ["string", "null"]},
+                        },
+                        "required": ["label", "category", "reason"],
+                        "additionalProperties": False,
+                    },
+                },
+            }
+        elif self.response_format:
+            body["response_format"] = {"type": self.response_format}
+        body.update(self.extra_body)
+        return body
+
+    def request(self, item):
+        body = self.build_body(item)
+        if self.transport:
+            try:
+                data = self.transport(body, self.headers(require_key=False))
+            except TypeError:
+                data = self.transport(body)
+        else:
+            data = _post_json_retry(OPENROUTER_URL, self.headers(require_key=True), body,
+                                    sleep=self.sleep, urlopen=self.urlopen)
+        choice = (data.get("choices") or [{}])[0]
+        message = choice.get("message") or {}
+        text = message.get("content") or ""
+        if isinstance(text, list):
+            text = "".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in text)
+        u = data.get("usage") or {}
+        inp = int(u.get("prompt_tokens") or 0)
+        out = int(u.get("completion_tokens") or 0)
+        cost = u.get("cost")
+        if cost is not None:
+            cost = float(cost)
+        return text, inp, out, cost
+
+
 LLM_CLASSES = {c.name: c for c in (AnthropicProvider, WorkersAIProvider, FireworksProvider, GroqProvider, MistralProvider)}
 OFFLINE = {"rules": RulesProvider, "rules-any": RulesAnyProvider, "mock": MockProvider, "bow-logreg": BowLogRegProvider}
 
 
 def make_provider(run_id: str) -> Provider:
-    """run_id is a key in config/models.json (e.g. 'haiku-5.5') or an offline baseline name."""
+    """run_id is a key in config/models.json, config/openrouter_models.json, or an offline baseline name."""
     if run_id in OFFLINE:
         return OFFLINE[run_id]()
     models = load_models()
@@ -300,4 +489,14 @@ def make_provider(run_id: str) -> Provider:
     m = models[run_id]
     if m["provider"] == "embed-logreg":
         return EmbedLogRegProvider(model=m["model"])
+    if m["provider"] == "openrouter":
+        price = {"input": m["input"], "output": m["output"]} if "input" in m else None
+        return OpenRouterProvider(
+            model=m["slug"],
+            pinned_provider=m.get("pinned_provider"),
+            allow_fallbacks=bool(m.get("allow_fallbacks", False)),
+            response_format=m.get("response_format", "json_object"),
+            extra_body=m.get("extra_body"),
+            price=price,
+        )
     return LLM_CLASSES[m["provider"]](model=m["model"])

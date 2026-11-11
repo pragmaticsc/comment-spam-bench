@@ -78,14 +78,33 @@ def usage(preds: list[dict], price: dict | None) -> dict:
     lat = [p.get("latency_ms", 0.0) for p in preds if not p.get("error")]
     errors = sum(1 for p in preds if p.get("error"))
     mean_in, mean_out = _div(sum(inp), n) or 0.0, _div(sum(out), n) or 0.0
-    cost = None
-    if price is not None:
+    total = 0.0
+    reported = 0
+    computed = 0
+    for p in preds:
+        if p.get("cost_usd") is not None:
+            total += float(p["cost_usd"])
+            reported += 1
+        elif price is not None:
+            total += (p.get("input_tokens", 0) * price["input"] + p.get("output_tokens", 0) * price["output"]) / 1e6
+            computed += 1
+        else:
+            computed += 1  # counted as $0
+    if reported:
+        basis = "reported_or_config" if computed and price is not None else "openrouter_usage"
+        cost = (total / n) * 1000 if n else None
+    elif price is not None:
+        basis = "config_price"
         cost = (mean_in * price["input"] + mean_out * price["output"]) / 1e6 * 1000
+    else:
+        basis, cost, total = None, None, None
     return {
         "errors": errors, "error_rate": _div(errors, n),
         "mean_input_tokens": mean_in, "mean_output_tokens": mean_out,
         "latency_ms_p50": percentile(lat, 0.5), "latency_ms_p95": percentile(lat, 0.95),
         "usd_per_1k_comments": cost,
+        "usd_total": total,
+        "cost_basis": basis,
     }
 
 

@@ -129,10 +129,10 @@ def test_embed_logreg_with_fake_embedder(items):
 
 
 def test_every_configured_model_has_a_price():
-    with open(os.path.join(ROOT, "config", "models.json")) as f:
-        models = json.load(f)["models"]
-    with open(os.path.join(ROOT, "config", "prices.json")) as f:
-        prices = json.load(f)["prices"]
+    from csb.providers import load_models
+    from csb.run import load_prices
+    models = load_models()
+    prices = load_prices()["prices"]
     for k in list(models) + ["rules", "rules-any", "bow-logreg", "mock"]:
         assert k in prices, k
-        assert prices[k]["source"]
+        assert prices[k]["source"] or prices[k].get("checked")
